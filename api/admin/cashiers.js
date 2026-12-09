@@ -1,7 +1,7 @@
 import { FieldValue } from 'firebase-admin/firestore';
 import { getFirestoreDb } from '../_lib/firestore.js';
 import { readJsonBody, sendJson } from '../_lib/http.js';
-import { verifySession } from '../_lib/adminAuth.js';
+import { hasAdminPermission, verifySession } from '../_lib/adminAuth.js';
 
 function parseCookies(header) {
   const raw = String(header ?? '');
@@ -34,9 +34,7 @@ export default async function handler(req, res) {
     return;
   }
 
-  // Only admins can manage cashier users
-  const requesterRole = String(auth.data?.role ?? '').trim().toLowerCase();
-  if (requesterRole === 'cashier' || requesterRole === 'merchant') {
+  if (!hasAdminPermission(auth, 'cajeros')) {
     sendJson(res, 403, { error: 'No autorizado.' });
     return;
   }

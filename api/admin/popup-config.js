@@ -1,9 +1,10 @@
 import { getFirestoreDb } from '../_lib/firestore.js';
 import { requireAdmin } from '../_lib/adminAuth.js';
+import { logAuditEvent } from '../_lib/audit.js';
 import { sendJson } from '../_lib/http.js';
 
 export default async function handler(req, res) {
-  const authorized = await requireAdmin(req, res);
+  const authorized = await requireAdmin(req, res, 'startup');
   if (!authorized) return;
 
   const firestore = getFirestoreDb();
@@ -70,6 +71,13 @@ export default async function handler(req, res) {
       }
 
       await configRef.set(payload, { merge: true });
+      await logAuditEvent({
+        req,
+        action: 'Actualizó configuración de Inicio de App',
+        category: 'startup',
+        target: 'startup_popup',
+        details: `Modo: ${payload.mode || 'none'}${payload.enabled === false ? ' (Desactivado)' : ''}`
+      });
       sendJson(res, 200, { ok: true, message: 'Configuración guardada exitosamente' });
     } catch (err) {
       sendJson(res, 500, { error: err.message });

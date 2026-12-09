@@ -2,6 +2,7 @@ import { FieldValue } from 'firebase-admin/firestore';
 import { getFirestoreDb } from '../_lib/firestore.js';
 import { readJsonBody, sendJson } from '../_lib/http.js';
 import { requireAdmin, verifySession } from '../_lib/adminAuth.js';
+import { logAuditEvent } from '../_lib/audit.js';
 
 function parseCookies(header) {
   const raw = String(header ?? '');
@@ -41,7 +42,7 @@ export default async function handler(req, res) {
     return;
   }
 
-  if (!(await requireAdmin(req, res))) return;
+  if (!(await requireAdmin(req, res, 'transacciones'))) return;
 
   let body;
   try {
@@ -126,6 +127,12 @@ export default async function handler(req, res) {
       return { ok: true };
     });
 
+    await logAuditEvent({
+      req,
+      action: 'Eliminó transacción',
+      category: 'transacciones',
+      target: transactionId
+    });
     sendJson(res, 200, { ok: true, deleted: true, transactionId });
   } catch (err) {
     console.error('Error deleting transaction:', err);

@@ -481,112 +481,180 @@
 
       <!-- ADMIN DASHBOARD -->
       <div class="aDash" id="adminDash" hidden>
-        <aside class="aSidebar">
+        <aside class="aSidebar" id="adminSidebar">
           <div class="aSidebar__brand">
-            <img src="/icons/icon-v2.svg" width="20" height="20" alt="Logo" style="object-fit: contain;" />
-            <span class="aSidebar__brandName">Administrador</span>
+            <div class="aSidebar__brandLogo">
+              <img src="/icons/icon-v2.svg" width="22" height="22" alt="Logo" style="object-fit: contain;" />
+            </div>
+            <div class="aSidebar__brandMeta">
+              <span class="aSidebar__brandName" id="aSidebarBrandTitle">Superadmin</span>
+              <span class="aSidebar__brandSub" id="aSidebarBrandSub">Panel de control</span>
+            </div>
           </div>
-          <nav class="aSidebar__nav">
-            <button class="aSidebar__navItem is-active" id="aNavClientes" type="button" data-panel="clientes">
-              <svg viewBox="0 0 24 24" width="17" height="17" fill="none">
-                <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.6" />
-                <path d="M4 20c0-4 3.58-7 8-7s8 3 8 7" stroke="currentColor" stroke-width="1.6"
-                  stroke-linecap="round" />
-              </svg>
-              Clientes
-            </button>
-            <button class="aSidebar__navItem" id="aNavTx" type="button" data-panel="transacciones">
-              <svg viewBox="0 0 24 24" width="17" height="17" fill="none">
-                <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-              </svg>
-              Transacciones
-            </button>
-            <button class="aSidebar__navItem" id="aNavStats" type="button" data-panel="metricas">
-              <svg viewBox="0 0 24 24" width="17" height="17" fill="none">
-                <path d="M18 20V10M12 20V4M6 20v-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
-                  stroke-linejoin="round" />
-              </svg>
-              Información
-            </button>
-            <button class="aSidebar__navItem" id="aNavPendingPayments" type="button" data-panel="pendientes">
-              <svg viewBox="0 0 24 24" width="17" height="17" fill="none">
-                <path d="M12 2v20m-7-7h14m-7-7h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
-                  stroke-linejoin="round" />
-                <rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.6" />
-              </svg>
-              Compras de Puntos
-            </button>
-            <button class="aSidebar__navItem" id="aNavCajeros" type="button" data-panel="cajeros">
-              <svg viewBox="0 0 24 24" width="17" height="17" fill="none">
-                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.6"
-                  stroke-linecap="round" stroke-linejoin="round" />
-                <circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.6" />
-              </svg>
-              Cajeros
-            </button>
-            <button class="aSidebar__navItem" id="aNavComercios" type="button" data-panel="comercios">
-              <svg viewBox="0 0 24 24" width="17" height="17" fill="none">
-                <path d="M3 9l9-6 9 6v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9z" stroke="currentColor" stroke-width="1.6"
-                  stroke-linecap="round" stroke-linejoin="round" />
-                <path d="M9 22V12h6v10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
-                  stroke-linejoin="round" />
-              </svg>
-              Comercios
-            </button>
-            <button class="aSidebar__navItem" id="aNavSedes" type="button" data-panel="sedes">
-              <svg viewBox="0 0 24 24" width="17" height="17" fill="none">
-                <path
-                  d="M3 21h18M3 7v1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7M4 21V10m16 11V10M9 21V10m6 11V10"
-                  stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-              Sedes
-            </button>
-            <button class="aSidebar__navItem" id="aNavReportes" type="button" data-panel="reportes">
-              <svg viewBox="0 0 24 24" width="17" height="17" fill="none">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor"
-                  stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-                <polyline points="14 2 14 8 20 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
-                  stroke-linejoin="round" />
-                <line x1="16" y1="13" x2="8" y2="13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
-                  stroke-linejoin="round" />
-                <line x1="16" y1="17" x2="8" y2="17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
-                  stroke-linejoin="round" />
-              </svg>
-              Reportes
-            </button>
-            <button class="aSidebar__navItem" id="aNavReferidos" type="button" data-panel="referidos">
-              <svg viewBox="0 0 24 24" width="17" height="17" fill="none">
-                <path d="M17 20h5V10l-5-5-5 5v10h5zM12 20H7v-8l-5-5 5-5 5 5v13z" stroke="currentColor"
-                  stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-              Referidos
-            </button>
-            <button class="aSidebar__navItem" id="aNavMarketing" type="button" data-panel="marketing">
-              <svg viewBox="0 0 24 24" width="17" height="17" fill="none">
-                <path
-                  d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143z"
-                  stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-              Promotores
-            </button>
-            <button class="aSidebar__navItem" id="aNavStartup" type="button" data-panel="startup">
-              <svg viewBox="0 0 24 24" width="17" height="17" fill="none">
-                <path d="M4 5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5zM8 10h8m-8 4h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-              Inicio de App
-            </button>
+          <nav class="aSidebar__nav" aria-label="Navegación principal">
+            <div class="aSidebar__group" data-group="operacion">
+              <div class="aSidebar__groupLabel">Operación</div>
+              <button class="aSidebar__navItem is-active" id="aNavClientes" type="button" data-panel="clientes" data-perm="clientes">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none">
+                  <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.6" />
+                  <path d="M4 20c0-4 3.58-7 8-7s8 3 8 7" stroke="currentColor" stroke-width="1.6"
+                    stroke-linecap="round" />
+                </svg>
+                <span>Clientes</span>
+              </button>
+              <button class="aSidebar__navItem" id="aNavTx" type="button" data-panel="transacciones" data-perm="transacciones">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none">
+                  <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                </svg>
+                <span>Transacciones</span>
+              </button>
+              <button class="aSidebar__navItem" id="aNavStats" type="button" data-panel="metricas" data-perm="metricas">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none">
+                  <path d="M18 20V10M12 20V4M6 20v-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                </svg>
+                <span>Información</span>
+              </button>
+              <button class="aSidebar__navItem" id="aNavPendingPayments" type="button" data-panel="pendientes" data-perm="pendientes">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none">
+                  <path d="M12 2v20m-7-7h14m-7-7h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                  <rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.6" />
+                </svg>
+                <span>Compras de Puntos</span>
+              </button>
+              <button class="aSidebar__navItem" id="aNavCreditPoints" type="button" data-panel="credit_points" data-perm="credit_points">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none">
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+                  <path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+                <span>Cargar Puntos</span>
+              </button>
+            </div>
 
+            <div class="aSidebar__group" data-group="gestion">
+              <div class="aSidebar__groupLabel">Gestión</div>
+              <button class="aSidebar__navItem" id="aNavCajeros" type="button" data-panel="cajeros" data-perm="cajeros">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.6"
+                    stroke-linecap="round" stroke-linejoin="round" />
+                  <circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.6" />
+                </svg>
+                <span>Cajeros</span>
+              </button>
+              <button class="aSidebar__navItem" id="aNavComercios" type="button" data-panel="comercios" data-perm="comercios">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none">
+                  <path d="M3 9l9-6 9 6v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9z" stroke="currentColor" stroke-width="1.6"
+                    stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M9 22V12h6v10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                </svg>
+                <span>Comercios</span>
+              </button>
+              <button class="aSidebar__navItem" id="aNavSedes" type="button" data-panel="sedes" data-perm="sedes">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none">
+                  <path
+                    d="M3 21h18M3 7v1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7M4 21V10m16 11V10M9 21V10m6 11V10"
+                    stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>Sedes</span>
+              </button>
+              <button class="aSidebar__navItem" id="aNavMarketing" type="button" data-panel="marketing" data-perm="marketing">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none">
+                  <path
+                    d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143z"
+                    stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>Promotores</span>
+              </button>
+              <button class="aSidebar__navItem" id="aNavAdmins" type="button" data-panel="admins" data-superadmin-only="true" hidden>
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none">
+                  <path d="M12 2l7 4v6c0 5-3.5 9.5-7 10-3.5-.5-7-5-7-10V6l7-4z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M9.5 12l2 2 3.5-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>Administradores</span>
+              </button>
+              <button class="aSidebar__navItem" id="aNavAuditoria" type="button" data-panel="auditoria" data-superadmin-only="true" hidden>
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none">
+                  <path d="M12 8v4l3 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+                </svg>
+                <span>Auditoría</span>
+              </button>
+            </div>
+
+            <div class="aSidebar__group" data-group="configuracion">
+              <div class="aSidebar__groupLabel">Configuración</div>
+              <button class="aSidebar__navItem" id="aNavReportes" type="button" data-panel="reportes" data-perm="reportes">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor"
+                    stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                  <polyline points="14 2 14 8 20 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                  <line x1="16" y1="13" x2="8" y2="13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                  <line x1="16" y1="17" x2="8" y2="17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                </svg>
+                <span>Reportes</span>
+              </button>
+              <button class="aSidebar__navItem" id="aNavReferidos" type="button" data-panel="referidos" data-perm="referidos">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none">
+                  <path d="M17 20h5V10l-5-5-5 5v10h5zM12 20H7v-8l-5-5 5-5 5 5v13z" stroke="currentColor"
+                    stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>Referidos</span>
+              </button>
+              <button class="aSidebar__navItem" id="aNavStartup" type="button" data-panel="startup" data-perm="startup">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none">
+                  <path d="M4 5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5zM8 10h8m-8 4h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>Inicio de App</span>
+              </button>
+            </div>
           </nav>
+
           <div class="aSidebar__bottom">
-            <a class="aSidebar__goQr" id="adminHeaderGoQr" href="/admin/qr">
+            <a class="aSidebar__goQr" id="adminHeaderGoQr" href="/admin/qr" data-perm="qr">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none">
                 <rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.6" />
                 <rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.6" />
                 <rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.6" />
                 <path d="M14 14h2v2h-2zM18 14h3v3h-3zM14 18h3v3h-3zM18 19h3v2h-3z" fill="currentColor" />
               </svg>
-              Crear QR
+              <span>Crear QR</span>
             </a>
+
+            <button class="aSidebar__action aSidebar__action--credit" id="adminCreditPointsBtn" type="button" data-perm="credit_points">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none">
+                <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
+              <span>Cargar Puntos</span>
+            </button>
+
+            <div class="aSidebar__quickRow">
+              <button class="aSidebar__quickBtn" id="adminCreateCashierBtn" type="button" data-perm="cajeros" title="Crear Cajero">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.6"
+                    stroke-linecap="round" stroke-linejoin="round" />
+                  <circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.6" />
+                  <path d="M19 8v6M16 11h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                </svg>
+                <span>+ Cajero</span>
+              </button>
+              <button class="aSidebar__quickBtn" id="adminCreateMerchantBtn" type="button" data-perm="comercios" title="Crear Comercio">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none">
+                  <path d="M3 9l9-6 9 6v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9z" stroke="currentColor" stroke-width="1.6"
+                    stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M12 10v4M10 12h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                </svg>
+                <span>+ Comercio</span>
+              </button>
+            </div>
+
             <button class="aSidebar__logout" id="adminHeaderLogout" type="button">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none">
                 <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" stroke="currentColor" stroke-width="1.6"
@@ -595,50 +663,7 @@
                   stroke-linejoin="round" />
                 <line x1="21" y1="12" x2="9" y2="12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
               </svg>
-              Cerrar sesión
-            </button>
-            <button class="aSidebar__logout aSidebar__logout--credit" id="adminCreditPointsBtn" type="button"
-              style="margin-top: 10px; opacity: 0.6; color: #a5b4fc;">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none">
-                <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                  stroke-linejoin="round" />
-              </svg>
-              Cargar Puntos
-            </button>
-            <button class="aSidebar__logout aSidebar__logout--reset" id="adminResetTxsBtnSidebar" type="button"
-              style="margin-top: 10px; opacity: 0.6; display: none;">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none">
-                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" stroke="currentColor" stroke-width="1.6"
-                  stroke-linecap="round" stroke-linejoin="round" />
-                <path d="M3 3v5h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
-                  stroke-linejoin="round" />
-              </svg>
-              Resetear Transacciones
-            </button>
-
-            <button class="aSidebar__logout" id="adminCreateCashierBtn" type="button"
-              style="margin-top: 10px; opacity: 0.6;">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none">
-                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.6"
-                  stroke-linecap="round" stroke-linejoin="round" />
-                <circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.6" />
-                <path d="M19 8v6M16 11h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
-                  stroke-linejoin="round" />
-              </svg>
-              Crear Cajero
-            </button>
-
-            <button class="aSidebar__logout" id="adminCreateMerchantBtn" type="button"
-              style="margin-top: 10px; opacity: 0.6;">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none">
-                <path d="M3 9l9-6 9 6v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9z" stroke="currentColor" stroke-width="1.6"
-                  stroke-linecap="round" stroke-linejoin="round" />
-                <path d="M9 22V12h6v10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
-                  stroke-linejoin="round" />
-                <path d="M12 7v4M10 9h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
-                  stroke-linejoin="round" />
-              </svg>
-              Crear Comercio
+              <span>Cerrar sesión</span>
             </button>
           </div>
         </aside>
@@ -1516,96 +1541,361 @@
             </div>
           </section>
 
+          <!-- Panel Cargar Puntos (Dedicado) -->
+          <section class="aPanel" id="aPanelCreditPoints" aria-label="Cargar Puntos" hidden>
+            <div class="aPanel__header">
+              <div>
+                <h2 class="aPanel__title">Cargar Puntos</h2>
+                <p class="aPanel__sub">Busca y selecciona al cliente al que deseas abonarle puntos manualmente</p>
+              </div>
+            </div>
+
+            <div class="aCard aCreditCardBox">
+              <div class="aSection__label" style="margin-top: 0;">1. Selecciona el cliente</div>
+              <div class="aSearch">
+                <svg class="aSearch__icon" viewBox="0 0 24 24" width="16" height="16" fill="none">
+                  <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8" />
+                  <path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+                <input class="aSearch__input" id="creditClientSearch" type="search" placeholder="Nombre, cédula, correo o teléfono del cliente..." autocomplete="off" />
+              </div>
+
+              <div class="aDropdown" id="creditSearchDropdown" hidden role="listbox" aria-label="Clientes encontrados"></div>
+
+              <div class="aClientCard" id="creditClientCard" hidden style="margin-top: 14px; margin-bottom: 0;">
+                <div class="aClientCard__avatar" id="creditClientAvatar">CL</div>
+                <div class="aClientCard__info">
+                  <div class="aClientCard__name" id="creditClientName">Cliente</div>
+                  <div class="aClientCard__meta" id="creditClientMeta">—</div>
+                </div>
+                <div class="aClientCard__balance">
+                  <div class="aClientCard__balanceVal" id="creditClientBalance">0</div>
+                  <div class="aClientCard__balanceLbl">puntos actuales</div>
+                </div>
+                <button class="aClientCard__clear" id="creditClientClear" type="button" title="Cambiar cliente">✕</button>
+              </div>
+            </div>
+
+            <div class="aCard aCreditCardBox" id="creditAmountBox" hidden style="margin-top: 16px;">
+              <div class="aSection__label" style="margin-top: 0;">2. Cantidad de puntos a cargar</div>
+              <div class="aCreditPresets" id="creditPresets">
+                <button type="button" class="aPresetBtn" data-pts="50">+50</button>
+                <button type="button" class="aPresetBtn" data-pts="100">+100</button>
+                <button type="button" class="aPresetBtn" data-pts="250">+250</button>
+                <button type="button" class="aPresetBtn" data-pts="500">+500</button>
+                <button type="button" class="aPresetBtn" data-pts="1000">+1000</button>
+              </div>
+
+              <div class="aField" style="margin-top: 12px;">
+                <label class="aField__label" for="creditPointsAmount">Puntos a abonar</label>
+                <input class="aField__input" id="creditPointsAmount" type="number" min="1" step="1" placeholder="Ej. 250" />
+              </div>
+
+              <div style="display: flex; align-items: center; gap: 12px; margin-top: 18px; flex-wrap: wrap;">
+                <button class="aBtn aBtn--primary" id="creditSubmitBtn" type="button">Acreditar Puntos</button>
+                <span class="aResult" id="creditResult" aria-live="polite" style="margin: 0;"></span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Panel Administradores (Superadmin only) -->
+          <section class="aPanel" id="aPanelAdmins" aria-label="Administradores" hidden>
+            <div class="aPanel__header" style="flex-wrap: wrap; gap: 14px;">
+              <div>
+                <h2 class="aPanel__title">Administradores</h2>
+                <p class="aPanel__sub">Crea administradores y define qué secciones y acciones puede usar cada uno</p>
+              </div>
+              <div style="display: flex; gap: 8px; align-items: center;">
+                <button class="aIconBtn" id="adminAdminsRefresh" type="button" aria-label="Recargar administradores">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
+                    <path d="M21 12a9 9 0 1 1-2.64-6.36" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                    <path d="M21 3v6h-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+                <button class="aBtn aBtn--primary" id="adminNewAdminBtn" type="button">
+                  + Nuevo Administrador
+                </button>
+              </div>
+            </div>
+
+            <!-- Formulario Crear / Editar Administrador -->
+            <div class="aCard aAdminsFormCard" id="adminFormCard" hidden style="margin-bottom: 20px;">
+              <div class="aAdminsFormHeader">
+                <div>
+                  <h3 id="admFormTitle" style="margin: 0; font-size: 16px; color: #fff;">Nuevo Administrador</h3>
+                  <p style="margin: 4px 0 0; font-size: 12.5px; color: rgba(255,255,255,0.5);">Asigna credenciales y marca las opciones permitidas</p>
+                </div>
+                <button class="aBtn aBtn--ghost" id="admFormCloseBtn" type="button" style="padding: 6px 12px; font-size: 12px;">Cerrar</button>
+              </div>
+
+              <input type="hidden" id="admFormId" value="" />
+              <div class="aAdminsFormGrid">
+                <div class="aField">
+                  <label class="aField__label" for="admFormName">Nombre completo</label>
+                  <input class="aField__input" id="admFormName" type="text" placeholder="Ej. María Pérez" />
+                </div>
+                <div class="aField">
+                  <label class="aField__label" for="admFormEmail">Correo o usuario de acceso</label>
+                  <input class="aField__input" id="admFormEmail" type="text" placeholder="Ej. maria@empresa.com" autocomplete="off" />
+                </div>
+                <div class="aField">
+                  <label class="aField__label" for="admFormPassword">Contraseña <span id="admFormPassHint" style="font-weight:400; color: rgba(255,255,255,0.45);"></span></label>
+                  <input class="aField__input" id="admFormPassword" type="password" placeholder="Mínimo 4 caracteres" autocomplete="new-password" />
+                </div>
+                <div class="aField" style="display: flex; align-items: flex-end;">
+                  <label class="aPermTogglePill" for="admFormActive">
+                    <input type="checkbox" id="admFormActive" checked />
+                    <span>Cuenta activa</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="aPermsHeader">
+                <span class="aSection__label" style="margin: 0;">Opciones y permisos habilitados</span>
+                <div style="display: flex; gap: 8px;">
+                  <button class="aBtn aBtn--ghost" id="admPermSelectAll" type="button" style="padding: 5px 10px; font-size: 12px;">Marcar todos</button>
+                  <button class="aBtn aBtn--ghost" id="admPermClearAll" type="button" style="padding: 5px 10px; font-size: 12px;">Desmarcar todos</button>
+                </div>
+              </div>
+
+              <div class="aPermsGrid" id="admPermissionsGrid">
+                <label class="aPermCheck"><input type="checkbox" name="admPerm" value="clientes" /><span>Clientes</span></label>
+                <label class="aPermCheck"><input type="checkbox" name="admPerm" value="transacciones" /><span>Transacciones</span></label>
+                <label class="aPermCheck"><input type="checkbox" name="admPerm" value="metricas" /><span>Información / Métricas</span></label>
+                <label class="aPermCheck"><input type="checkbox" name="admPerm" value="pendientes" /><span>Compras de Puntos</span></label>
+                <label class="aPermCheck"><input type="checkbox" name="admPerm" value="cajeros" /><span>Cajeros</span></label>
+                <label class="aPermCheck"><input type="checkbox" name="admPerm" value="comercios" /><span>Comercios</span></label>
+                <label class="aPermCheck"><input type="checkbox" name="admPerm" value="sedes" /><span>Sedes</span></label>
+                <label class="aPermCheck"><input type="checkbox" name="admPerm" value="reportes" /><span>Reportes</span></label>
+                <label class="aPermCheck"><input type="checkbox" name="admPerm" value="referidos" /><span>Referidos</span></label>
+                <label class="aPermCheck"><input type="checkbox" name="admPerm" value="marketing" /><span>Promotores</span></label>
+                <label class="aPermCheck"><input type="checkbox" name="admPerm" value="startup" /><span>Inicio de App</span></label>
+                <label class="aPermCheck aPermCheck--action"><input type="checkbox" name="admPerm" value="qr" /><span>Crear QR</span></label>
+                <label class="aPermCheck aPermCheck--action"><input type="checkbox" name="admPerm" value="credit_points" /><span>Cargar Puntos</span></label>
+              </div>
+
+              <div style="display: flex; align-items: center; gap: 12px; margin-top: 18px; flex-wrap: wrap;">
+                <button class="aBtn aBtn--primary" id="admFormSaveBtn" type="button">Guardar Administrador</button>
+                <button class="aBtn aBtn--ghost" id="admFormCancelBtn" type="button">Cancelar</button>
+                <span class="aResult" id="admFormResult" aria-live="polite" style="margin: 0;"></span>
+              </div>
+            </div>
+
+            <div class="aResult" id="adminsListResult" aria-live="polite"></div>
+            <div id="adminsList" class="aAdminsList"></div>
+          </section>
+
+          <!-- Panel Auditoría (Superadmin only) -->
+          <section class="aPanel" id="aPanelAuditoria" aria-label="Auditoría" hidden>
+            <div class="aPanel__header" style="flex-wrap: wrap; gap: 14px;">
+              <div>
+                <h2 class="aPanel__title">Auditoría de Cambios</h2>
+                <p class="aPanel__sub">Registro de modificaciones de configuración y acciones administrativas (día, hora y responsable)</p>
+              </div>
+              <button class="aIconBtn" id="adminAuditRefresh" type="button" aria-label="Recargar auditoría">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
+                  <path d="M21 12a9 9 0 1 1-2.64-6.36" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                  <path d="M21 3v6h-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="aAuditToolbar">
+              <div class="aSearch" style="flex: 1; min-width: 220px; margin-bottom: 0;">
+                <svg class="aSearch__icon" viewBox="0 0 24 24" width="16" height="16" fill="none">
+                  <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8" />
+                  <path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+                <input class="aSearch__input" id="auditSearchInput" type="search" placeholder="Buscar por responsable, acción o detalle..." autocomplete="off" />
+              </div>
+              <select class="aField__input aAuditSelect" id="auditCategoryFilter" aria-label="Filtrar por categoría">
+                <option value="all">Todas las categorías</option>
+                <option value="admins">Administradores</option>
+                <option value="referidos">Referidos</option>
+                <option value="reportes">Reportes</option>
+                <option value="startup">Inicio de App</option>
+                <option value="puntos">Carga de Puntos</option>
+                <option value="pendientes">Compras de Puntos</option>
+                <option value="transacciones">Transacciones</option>
+              </select>
+              <select class="aField__input aAuditSelect" id="auditRoleFilter" aria-label="Filtrar por rol" style="min-width: 165px;">
+                <option value="all">Todos los roles</option>
+                <option value="superadmin">Superadmin</option>
+                <option value="admin">Administradores</option>
+              </select>
+            </div>
+
+            <div class="aAuditDateRow">
+              <div class="aFilterGroups" id="auditDatePresets">
+                <button type="button" class="aFilterBtn is-active" data-audit-range="today">Hoy</button>
+                <button type="button" class="aFilterBtn" data-audit-range="7d">7 días</button>
+                <button type="button" class="aFilterBtn" data-audit-range="30d">30 días</button>
+                <button type="button" class="aFilterBtn" data-audit-range="all">Todo</button>
+              </div>
+              <div class="aAuditDates">
+                <label class="aAuditDateField">
+                  <span>Desde</span>
+                  <input class="aField__input aAuditDateInput" id="auditDateFrom" type="date" />
+                </label>
+                <label class="aAuditDateField">
+                  <span>Hasta</span>
+                  <input class="aField__input aAuditDateInput" id="auditDateTo" type="date" />
+                </label>
+              </div>
+            </div>
+
+            <div class="aResult" id="auditLogsResult" aria-live="polite" style="margin-top: 12px;"></div>
+            <div id="auditLogsList" class="aAuditList"></div>
+          </section>
+
         </div>
 
 
         <!-- Mobile bottom navigation bar (visible only on ≤640px) -->
         <nav class="aMobileNav" id="aMobileNav" aria-label="Navegación admin">
-          <button class="aMobileNav__item is-active" id="aMobNavClientes" type="button" aria-label="Clientes">
+          <button class="aMobileNav__item is-active" id="aMobNavClientes" type="button" data-panel="clientes" data-perm="clientes" aria-label="Clientes">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
               <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.7" />
               <path d="M4 20c0-4 3.58-7 8-7s8 3 8 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
             </svg>
-            Clientes
+            <span>Clientes</span>
           </button>
-          <button class="aMobileNav__item" id="aMobNavTx" type="button" aria-label="Transacciones">
+          <button class="aMobileNav__item" id="aMobNavTx" type="button" data-panel="transacciones" data-perm="transacciones" aria-label="Transacciones">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
               <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
             </svg>
-            Historial
+            <span>Historial</span>
           </button>
-          <button class="aMobileNav__item" id="aMobNavStats" type="button" aria-label="Métricas">
+          <button class="aMobileNav__item" id="aMobNavStats" type="button" data-panel="metricas" data-perm="metricas" aria-label="Métricas">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
               <path d="M18 20V10M12 20V4M6 20v-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
             </svg>
-            Métricas
+            <span>Métricas</span>
           </button>
-          <button class="aMobileNav__item" id="aMobNavCajeros" type="button" aria-label="Cajeros">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
-              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.7"
-                stroke-linecap="round" />
-              <circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.7" />
-            </svg>
-            Cajeros
-          </button>
-          <button class="aMobileNav__item" id="aMobNavComercios" type="button" aria-label="Comercios">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
-              <path d="M3 9l9-6 9 6v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9z" stroke="currentColor" stroke-width="1.7"
-                stroke-linecap="round" stroke-linejoin="round" />
-              <path d="M9 22V12h6v10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
-                stroke-linejoin="round" />
-            </svg>
-            Comercios
-          </button>
-          <button class="aMobileNav__item" id="aMobNavSedes" type="button" aria-label="Sedes">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
-              <path
-                d="M3 21h18M3 7v1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7M4 21V10m16 11V10M9 21V10m6 11V10"
-                stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-            Sedes
-          </button>
-          <button class="aMobileNav__item" id="aMobNavReportes" type="button" aria-label="Reportes">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor"
-                stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
-              <polyline points="14 2 14 8 20 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
-                stroke-linejoin="round" />
-              <line x1="16" y1="13" x2="8" y2="13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
-                stroke-linejoin="round" />
-              <line x1="16" y1="17" x2="8" y2="17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
-                stroke-linejoin="round" />
-            </svg>
-            Reportes
-          </button>
-          <button class="aMobileNav__item" id="aMobNavReferidos" type="button" aria-label="Referidos">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
-              <path d="M17 20h5V10l-5-5-5 5v10h5zM12 20H7v-8l-5-5 5-5 5 5v13z" stroke="currentColor" stroke-width="1.7"
-                stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-            Referidos
-          </button>
-
-          <a class="aMobileNav__qr" href="/admin/qr" aria-label="Crear QR">
+          <a class="aMobileNav__qr" id="aMobNavQr" href="/admin/qr" data-perm="qr" aria-label="Crear QR">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
               <rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.7" />
               <rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.7" />
               <rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.7" />
               <path d="M14 14h2v2h-2zM18 14h3v3h-3zM14 18h3v3h-3zM18 19h3v2h-3z" fill="currentColor" />
             </svg>
-            Crear QR
+            <span>QR</span>
           </a>
-          <button class="aMobileNav__logout" id="aMobNavLogout" type="button" aria-label="Cerrar sesión">
+          <button class="aMobileNav__item aMobileNav__more" id="aMobNavMoreBtn" type="button" aria-label="Menú completo" aria-expanded="false" aria-controls="aMobileDrawer">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" stroke="currentColor" stroke-width="1.7"
-                stroke-linecap="round" />
-              <polyline points="16 17 21 12 16 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
-                stroke-linejoin="round" />
-              <line x1="21" y1="12" x2="9" y2="12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+              <rect x="3" y="3" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.7" />
+              <rect x="14" y="3" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.7" />
+              <rect x="3" y="14" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.7" />
+              <rect x="14" y="14" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.7" />
             </svg>
-            Salir
+            <span>Menú</span>
           </button>
         </nav>
+
+        <!-- Mobile Drawer (slide-up menu with grouped sections & quick actions) -->
+        <div class="aMobileDrawer" id="aMobileDrawer" aria-hidden="true">
+          <div class="aMobileDrawer__backdrop" id="aMobileDrawerBackdrop"></div>
+          <div class="aMobileDrawer__sheet" role="dialog" aria-modal="true" aria-label="Menú de administración">
+            <div class="aMobileDrawer__handle"></div>
+            <div class="aMobileDrawer__header">
+              <div class="aMobileDrawer__brand">
+                <img src="/icons/icon-v2.svg" width="22" height="22" alt="Logo" />
+                <div>
+                  <div class="aMobileDrawer__title" id="aMobileDrawerTitle">Superadmin</div>
+                  <div class="aMobileDrawer__sub" id="aMobileDrawerSub">Todas las secciones</div>
+                </div>
+              </div>
+              <button class="aMobileDrawer__close" id="aMobileDrawerClose" type="button" aria-label="Cerrar menú">✕</button>
+            </div>
+
+            <div class="aMobileDrawer__body">
+              <div class="aMobileDrawer__group" data-group="operacion">
+                <div class="aMobileDrawer__groupLabel">Operación</div>
+                <div class="aMobileDrawer__grid">
+                  <button class="aMobileDrawer__tile is-active" type="button" data-panel="clientes" data-perm="clientes">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.7"/><path d="M4 20c0-4 3.58-7 8-7s8 3 8 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                    <span>Clientes</span>
+                  </button>
+                  <button class="aMobileDrawer__tile" type="button" data-panel="transacciones" data-perm="transacciones">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                    <span>Transacciones</span>
+                  </button>
+                  <button class="aMobileDrawer__tile" type="button" data-panel="metricas" data-perm="metricas">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M18 20V10M12 20V4M6 20v-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                    <span>Información</span>
+                  </button>
+                  <button class="aMobileDrawer__tile" type="button" data-panel="pendientes" data-perm="pendientes">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 12h8M12 8v8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                    <span>Compras Puntos</span>
+                  </button>
+                  <button class="aMobileDrawer__tile" type="button" data-panel="credit_points" data-perm="credit_points">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                    <span>Cargar Puntos</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="aMobileDrawer__group" data-group="gestion">
+                <div class="aMobileDrawer__groupLabel">Gestión</div>
+                <div class="aMobileDrawer__grid">
+                  <button class="aMobileDrawer__tile" type="button" data-panel="cajeros" data-perm="cajeros">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.7"/></svg>
+                    <span>Cajeros</span>
+                  </button>
+                  <button class="aMobileDrawer__tile" type="button" data-panel="comercios" data-perm="comercios">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M3 9l9-6 9 6v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 22V12h6v10" stroke="currentColor" stroke-width="1.7"/></svg>
+                    <span>Comercios</span>
+                  </button>
+                  <button class="aMobileDrawer__tile" type="button" data-panel="sedes" data-perm="sedes">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M3 21h18M3 7v1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7m0 1a3 3 0 0 0 6 0V7M4 21V10m16 11V10M9 21V10m6 11V10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                    <span>Sedes</span>
+                  </button>
+                  <button class="aMobileDrawer__tile" type="button" data-panel="marketing" data-perm="marketing">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+                    <span>Promotores</span>
+                  </button>
+                  <button class="aMobileDrawer__tile" type="button" data-panel="admins" data-superadmin-only="true" hidden>
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M12 2l7 4v6c0 5-3.5 9.5-7 10-3.5-.5-7-5-7-10V6l7-4z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.5 12l2 2 3.5-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                    <span>Administradores</span>
+                  </button>
+                  <button class="aMobileDrawer__tile" type="button" data-panel="auditoria" data-superadmin-only="true" hidden>
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M12 8v4l3 3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/></svg>
+                    <span>Auditoría</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="aMobileDrawer__group" data-group="configuracion">
+                <div class="aMobileDrawer__groupLabel">Configuración</div>
+                <div class="aMobileDrawer__grid">
+                  <button class="aMobileDrawer__tile" type="button" data-panel="reportes" data-perm="reportes">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="1.7"/><polyline points="14 2 14 8 20 8" stroke="currentColor" stroke-width="1.7"/></svg>
+                    <span>Reportes</span>
+                  </button>
+                  <button class="aMobileDrawer__tile" type="button" data-panel="referidos" data-perm="referidos">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M17 20h5V10l-5-5-5 5v10h5zM12 20H7v-8l-5-5 5-5 5 5v13z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+                    <span>Referidos</span>
+                  </button>
+                  <button class="aMobileDrawer__tile" type="button" data-panel="startup" data-perm="startup">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M4 5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5zM8 10h8m-8 4h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                    <span>Inicio de App</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="aMobileDrawer__group">
+                <div class="aMobileDrawer__groupLabel">Acciones rápidas</div>
+                <div class="aMobileDrawer__actions">
+                  <a class="aMobileDrawer__actionBtn aMobileDrawer__actionBtn--primary" href="/admin/qr" data-perm="qr">Crear QR</a>
+                  <button class="aMobileDrawer__actionBtn" id="aMobDrawerCreditBtn" type="button" data-perm="credit_points">Cargar Puntos</button>
+                  <button class="aMobileDrawer__actionBtn" id="aMobDrawerCashierBtn" type="button" data-perm="cajeros">+ Cajero</button>
+                  <button class="aMobileDrawer__actionBtn" id="aMobDrawerMerchantBtn" type="button" data-perm="comercios">+ Comercio</button>
+                  <button class="aMobileDrawer__actionBtn aMobileDrawer__actionBtn--logout" id="aMobNavLogout" type="button">Cerrar sesión</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div class="cardsCarousel">

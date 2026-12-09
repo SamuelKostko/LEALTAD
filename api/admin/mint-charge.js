@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import { FieldValue } from 'firebase-admin/firestore';
 import QRCode from 'qrcode';
 import { getPublicOrigin, readJsonBody, sendJson } from '../_lib/http.js';
-import { verifySession } from '../_lib/adminAuth.js';
+import { hasAdminPermission, verifySession } from '../_lib/adminAuth.js';
 import { getFirestoreDb } from '../_lib/firestore.js';
 
 function parseCookies(header) {
@@ -42,6 +42,10 @@ export default async function handler(req, res) {
   }
 
   const role = String(auth.data?.role ?? '').trim().toLowerCase() || 'admin';
+  if (auth.collection === 'admins' && !hasAdminPermission(auth, 'qr')) {
+    sendJson(res, 403, { error: 'No tienes permiso para generar códigos QR.' });
+    return;
+  }
 
   const secret = getQrSecret();
   if (!secret) {

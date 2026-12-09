@@ -1,7 +1,8 @@
 import { FieldValue } from 'firebase-admin/firestore';
 import { getFirestoreDb } from '../_lib/firestore.js';
 import { readJsonBody, sendJson } from '../_lib/http.js';
-import { verifySession } from '../_lib/adminAuth.js';
+import { hasAdminPermission, verifySession } from '../_lib/adminAuth.js';
+import { logAuditEvent } from '../_lib/audit.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -25,6 +26,10 @@ export default async function handler(req, res) {
   const role = String(auth.data?.role ?? '').trim().toLowerCase();
   if (role === 'cashier') {
     sendJson(res, 403, { error: 'No autorizado.' });
+    return;
+  }
+  if (auth.collection === 'admins' && !hasAdminPermission(auth, 'credit_points')) {
+    sendJson(res, 403, { error: 'No tienes permiso para cargar puntos.' });
     return;
   }
 
@@ -139,6 +144,14 @@ export default async function handler(req, res) {
       batch.set(txRef, txPayload);
 
       await batch.commit();
+      await logAuditEvent({
+        req,
+        auth,
+        action: 'Cargó puntos manualmente',
+        category: 'puntos',
+        target: `${data?.name || token}`,
+        details: `+${points} puntos (${description})`
+      });
     }
 
     sendJson(res, 200, { ok: true, message: `Se han acreditado ${points} puntos exitosamente.` });

@@ -1,5 +1,5 @@
 import { sendJson } from '../_lib/http.js';
-import { verifySession } from '../_lib/adminAuth.js';
+import { ALL_ADMIN_PERMISSIONS, isSuperAdminAuth, verifySession } from '../_lib/adminAuth.js';
 
 function parseCookies(header) {
   const raw = String(header ?? '');
@@ -29,10 +29,23 @@ export default async function handler(req, res) {
     return;
   }
 
-  const role = String(auth.data?.role ?? '').trim().toLowerCase() || 'admin';
-  const payload = { ok: true, authenticated: true, role };
-  
+  const superAdmin = isSuperAdminAuth(auth);
+  const rawRole = String(auth.data?.role ?? '').trim().toLowerCase() || 'admin';
+  const role = superAdmin ? 'superadmin' : rawRole;
+  const permissions = superAdmin
+    ? ALL_ADMIN_PERMISSIONS
+    : (Array.isArray(auth.data?.permissions) ? auth.data.permissions : []);
+
+  const payload = {
+    ok: true,
+    authenticated: true,
+    role,
+    isSuperAdmin: superAdmin,
+    permissions
+  };
+
   if (auth.data?.name) payload.name = String(auth.data.name).trim();
+  if (auth.data?.email) payload.email = String(auth.data.email).trim();
   if (auth.data?.username) payload.username = String(auth.data.username).trim();
   if (auth.data?.branchName) payload.branchName = String(auth.data.branchName).trim();
   if (role === 'merchant' || role === 'marketing') payload.settings = auth.data.settings || {};

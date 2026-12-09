@@ -1,6 +1,7 @@
 import { getFirestoreDb } from '../_lib/firestore.js';
 import { readJsonBody, sendJson } from '../_lib/http.js';
-import { verifySession } from '../_lib/adminAuth.js';
+import { hasAdminPermission, verifySession } from '../_lib/adminAuth.js';
+import { logAuditEvent } from '../_lib/audit.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -21,9 +22,8 @@ export default async function handler(req, res) {
     return;
   }
 
-  const role = String(auth.data?.role ?? '').trim().toLowerCase();
-  if (role === 'cashier' || role === 'merchant') {
-    sendJson(res, 403, { error: 'No autorizado.' });
+  if (!hasAdminPermission(auth, 'reset_txs')) {
+    sendJson(res, 403, { error: 'No tienes permiso para resetear transacciones.' });
     return;
   }
 
@@ -83,6 +83,14 @@ export default async function handler(req, res) {
     }
 
     console.log(`[Admin] Reset completed by ${auth.adminId}`);
+    await logAuditEvent({
+      req,
+      auth,
+      action: 'Reseteó todas las transacciones',
+      category: 'transacciones',
+      target: 'Todas las transacciones y saldos',
+      details: 'Historial eliminado y balances puestos en 0'
+    });
     sendJson(res, 200, { ok: true, message: 'Reinicio completado: todas las transacciones fueron eliminadas y los balances están en 0.' });
   } catch (err) {
     console.error('Error resetting transactions:', err);

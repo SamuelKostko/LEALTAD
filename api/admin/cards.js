@@ -89,7 +89,7 @@ export default async function handler(req, res) {
   if (req.method === 'GET') {
     if (!(await requireStaff(req, res))) return;
   } else {
-    if (!(await requireAdmin(req, res))) return;
+    if (!(await requireAdmin(req, res, 'clientes'))) return;
   }
 
   const firestore = getFirestoreDb();

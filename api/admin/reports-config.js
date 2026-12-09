@@ -1,6 +1,7 @@
 import { getFirestoreDb } from '../_lib/firestore.js';
 import { sendJson } from '../_lib/http.js';
 import { requireAdmin } from '../_lib/adminAuth.js';
+import { logAuditEvent } from '../_lib/audit.js';
 import { normalizeEmail } from '../_lib/utils.js';
 
 export default async function handler(req, res) {
@@ -9,7 +10,7 @@ export default async function handler(req, res) {
     return;
   }
 
-  if (!(await requireAdmin(req, res))) return;
+  if (!(await requireAdmin(req, res, 'reportes'))) return;
 
   const firestore = getFirestoreDb();
   const configDocRef = firestore.collection('config').doc('reports_settings');
@@ -73,6 +74,14 @@ export default async function handler(req, res) {
         schedulePeriod,
         updatedAt: new Date()
       }, { merge: true });
+
+      await logAuditEvent({
+        req,
+        action: 'Actualizó configuración de reportes',
+        category: 'reportes',
+        target: 'reports_settings',
+        details: `Envío automático: ${scheduleEnabled ? 'Activo' : 'Inactivo'} (${schedulePeriod} ${scheduleTime}), Correos: ${cleanedList.length}`
+      });
 
       sendJson(res, 200, {
         ok: true,

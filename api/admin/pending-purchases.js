@@ -20,10 +20,7 @@ export default async function handler(req, res) {
     return sendJson(res, 405, { error: 'Method Not Allowed' });
   }
 
-  const user = await requireAdmin(req);
-  if (!user) {
-    return sendJson(res, 401, { error: 'Unauthorized' });
-  }
+  if (!(await requireAdmin(req, res, 'pendientes'))) return;
 
   try {
     const db = await getFirestoreDb();

@@ -1,4 +1,4 @@
-const CACHE_NAME = "wallet-pwa-v68";
+const CACHE_NAME = "wallet-pwa-v78";
 
 const PRECACHE_URLS = [
   "/",

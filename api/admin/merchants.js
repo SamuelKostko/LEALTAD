@@ -1,6 +1,6 @@
 import { FieldValue } from 'firebase-admin/firestore';
 import { readJsonBody, sendJson } from '../_lib/http.js';
-import { verifySession } from '../_lib/adminAuth.js';
+import { hasAdminPermission, verifySession } from '../_lib/adminAuth.js';
 import { getFirestoreDb } from '../_lib/firestore.js';
 
 function parseCookies(header) {
@@ -47,8 +47,7 @@ export default async function handler(req, res) {
     return;
   }
 
-  const requesterRole = String(auth.data?.role ?? '').trim().toLowerCase();
-  if (requesterRole === 'cashier' || requesterRole === 'merchant') {
+  if (!hasAdminPermission(auth, 'comercios')) {
     sendJson(res, 403, { error: 'No autorizado.' });
     return;
   }

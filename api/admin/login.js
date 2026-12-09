@@ -24,6 +24,16 @@ export default async function handler(req, res) {
     let snap = await db.collection('config').where('email', '==', identifier).limit(1).get();
     let collection = 'config';
 
+    // Next try email or username in 'admins' (sub-administrators)
+    if (snap.empty) {
+      snap = await db.collection('admins').where('email', '==', identifier).limit(1).get();
+      collection = 'admins';
+    }
+    if (snap.empty) {
+      snap = await db.collection('admins').where('username', '==', identifier).limit(1).get();
+      collection = 'admins';
+    }
+
     // If not found, try username in 'cashiers'
     if (snap.empty) {
       snap = await db.collection('cashiers').where('username', '==', identifier).limit(1).get();
@@ -49,6 +59,11 @@ export default async function handler(req, res) {
 
     const userDoc = snap.docs[0];
     const data = userDoc.data();
+    if (collection === 'admins' && data?.active === false) {
+      sendJson(res, 403, { error: 'Esta cuenta de administrador está desactivada.' });
+      return;
+    }
+
     const userPassword = String(data?.password ?? '').trim();
 
     // Fallback to .env only for the main 'config' collection (admins)

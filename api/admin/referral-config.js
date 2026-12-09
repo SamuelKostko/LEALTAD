@@ -1,10 +1,11 @@
 import { getFirestoreDb } from '../_lib/firestore.js';
 import { sendJson, readJsonBody } from '../_lib/http.js';
 import { requireAdmin } from '../_lib/adminAuth.js';
+import { logAuditEvent } from '../_lib/audit.js';
 
 export default async function handler(req, res) {
   try {
-    const auth = await requireAdmin(req, res);
+    const auth = await requireAdmin(req, res, 'referidos');
     if (!auth) return; // Response handled by requireAdmin
 
     const firestore = getFirestoreDb();
@@ -30,6 +31,14 @@ export default async function handler(req, res) {
       }
 
       await configDocRef.set({ bonusPercent }, { merge: true });
+
+      await logAuditEvent({
+        req,
+        action: 'Actualizó configuración de referidos',
+        category: 'referidos',
+        target: 'referral_settings',
+        details: `Porcentaje de bono: ${bonusPercent}%`
+      });
 
       return sendJson(res, 200, { ok: true, message: 'Configuración de referidos actualizada exitosamente.' });
     }

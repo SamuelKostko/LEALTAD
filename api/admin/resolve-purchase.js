@@ -1,8 +1,9 @@
 import { FieldValue } from 'firebase-admin/firestore';
 import { getFirestoreDb } from '../_lib/firestore.js';
-import { requireAdmin, verifySession } from '../_lib/adminAuth.js';
+import { hasAdminPermission, verifySession } from '../_lib/adminAuth.js';
 import { readJsonBody, sendJson } from '../_lib/http.js';
 import { sendEmail } from '../_lib/mailer.js';
+import { logAuditEvent } from '../_lib/audit.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -21,9 +22,7 @@ export default async function handler(req, res) {
     return sendJson(res, 401, { error: 'No autorizado.' });
   }
 
-  const role = String(auth.data?.role ?? '').trim().toLowerCase();
-  // Only super admin can resolve purchases for now
-  if (role === 'cashier' || role === 'merchant') {
+  if (!hasAdminPermission(auth, 'pendientes')) {
     return sendJson(res, 403, { error: 'No autorizado.' });
   }
 
@@ -157,6 +156,14 @@ export default async function handler(req, res) {
       }).catch(e => console.error("Error enviando correo de confirmación:", e));
     }
 
+    await logAuditEvent({
+      req,
+      auth,
+      action: 'Aprobó compra de puntos',
+      category: 'pendientes',
+      target: `${clientData.clientName || purchaseId}`,
+      details: `${points} puntos programados`
+    });
     sendJson(res, 200, { ok: true, message: `Se han programado ${points} puntos exitosamente (disponibles en 10 días).` });
   } catch (err) {
     console.error('Error resolving purchase:', err);

@@ -42,9 +42,25 @@ export async function createSession(docId, collection = 'config') {
   return { sessionId, expiresAt };
 }
 
+export const ALL_ADMIN_PERMISSIONS = [
+  'clientes',
+  'transacciones',
+  'metricas',
+  'pendientes',
+  'cajeros',
+  'comercios',
+  'sedes',
+  'reportes',
+  'referidos',
+  'marketing',
+  'startup',
+  'qr',
+  'credit_points'
+];
+
 /**
- * Validates the sessionId from the cookie against 'config' or 'cashiers' collections.
- * Returns { ok: true } if a valid session is found.
+ * Validates the sessionId from the cookie against 'config', 'admins', 'cashiers', 'merchants', or 'marketing'.
+ * Returns { ok: true, adminId, collection, data } if a valid session is found.
  */
 export async function verifySession(cookieValue) {
   if (!cookieValue || typeof cookieValue !== 'string' || !cookieValue.trim()) {
@@ -54,31 +70,30 @@ export async function verifySession(cookieValue) {
   try {
     const db = getFirestoreDb();
     const sessionId = cookieValue.trim();
-    
-    // Search across all docs in 'config'
-    let snap = await db.collection('config').where('sessionId', '==', sessionId).limit(1).get();
-    
-    // If not found, search in 'cashiers'
-    if (snap.empty) {
-      snap = await db.collection('cashiers').where('sessionId', '==', sessionId).limit(1).get();
+
+    const collections = ['config', 'admins', 'cashiers', 'merchants', 'marketing'];
+    let snap = null;
+    let foundCollection = null;
+
+    for (const col of collections) {
+      const candidate = await db.collection(col).where('sessionId', '==', sessionId).limit(1).get();
+      if (!candidate.empty) {
+        snap = candidate;
+        foundCollection = col;
+        break;
+      }
     }
 
-    // If not found, search in 'merchants'
-    if (snap.empty) {
-      snap = await db.collection('merchants').where('sessionId', '==', sessionId).limit(1).get();
-    }
-
-    // If not found, search in 'marketing'
-    if (snap.empty) {
-      snap = await db.collection('marketing').where('sessionId', '==', sessionId).limit(1).get();
-    }
-
-    if (snap.empty) {
+    if (!snap || snap.empty) {
       return { ok: false, reason: 'no_session' };
     }
 
     const adminDoc = snap.docs[0];
     const data = adminDoc.data();
+    if (foundCollection === 'admins' && data?.active === false) {
+      return { ok: false, reason: 'inactive' };
+    }
+
     const expiresAt = Number(data?.sessionExpiresAt ?? 0);
 
     // Check expiration
@@ -86,7 +101,7 @@ export async function verifySession(cookieValue) {
       return { ok: false, reason: 'expired' };
     }
 
-    return { ok: true, adminId: adminDoc.id, data };
+    return { ok: true, adminId: adminDoc.id, collection: foundCollection, data };
   } catch (err) {
     console.error('Session verify error:', err);
     return { ok: false, reason: 'error' };
@@ -102,25 +117,18 @@ export async function destroySession(sessionId) {
     const db = getFirestoreDb();
     if (!sessionId) return false;
 
-    // Try config
-    let snap = await db.collection('config').where('sessionId', '==', sessionId).limit(1).get();
-    
-    // Try cashiers
-    if (snap.empty) {
-      snap = await db.collection('cashiers').where('sessionId', '==', sessionId).limit(1).get();
+    const collections = ['config', 'admins', 'cashiers', 'merchants', 'marketing'];
+    let snap = null;
+
+    for (const col of collections) {
+      const candidate = await db.collection(col).where('sessionId', '==', sessionId).limit(1).get();
+      if (!candidate.empty) {
+        snap = candidate;
+        break;
+      }
     }
 
-    // Try merchants
-    if (snap.empty) {
-      snap = await db.collection('merchants').where('sessionId', '==', sessionId).limit(1).get();
-    }
-
-    // Try marketing
-    if (snap.empty) {
-      snap = await db.collection('marketing').where('sessionId', '==', sessionId).limit(1).get();
-    }
-
-    if (snap.empty) return true; // Already gone or never existed
+    if (!snap || snap.empty) return true; // Already gone or never existed
 
     await snap.docs[0].ref.update({
       sessionId: null,
@@ -148,29 +156,93 @@ export async function isStaffRequest(req) {
  * Checks if the current request has a valid admin session.
  * Cashiers are considered non-admin.
  */
-export async function isAdminRequest(req) {
+export function isSuperAdminAuth(authResult) {
+  if (!authResult?.ok) return false;
+  if (authResult.collection === 'config') return true;
+  const role = String(authResult.data?.role ?? '').trim().toLowerCase();
+  return role === 'superadmin';
+}
+
+export function hasAdminPermission(authResult, requiredPermission) {
+  if (!authResult?.ok) return false;
+  if (isSuperAdminAuth(authResult)) return true;
+
+  const role = String(authResult.data?.role ?? '').trim().toLowerCase();
+  if (role === 'cashier' || role === 'merchant' || role === 'marketing') return false;
+  if (authResult.collection === 'admins' && authResult.data?.active === false) return false;
+
+  if (!requiredPermission) return true;
+  const perms = Array.isArray(authResult.data?.permissions) ? authResult.data.permissions : [];
+  if (Array.isArray(requiredPermission)) {
+    return requiredPermission.some((p) => perms.includes(p));
+  }
+  return perms.includes(requiredPermission);
+}
+
+/**
+ * Checks if the current request has a valid admin or superadmin session.
+ * Cashiers, merchants, and marketing are considered non-admin.
+ */
+export async function isAdminRequest(req, requiredPermission = null) {
   const cookies = parseCookies(req.headers.cookie);
   const sessionId = cookies[COOKIE_NAME];
   const result = await verifySession(sessionId);
   if (!result.ok) return false;
 
-  const role = String(result.data?.role ?? '').trim().toLowerCase();
-  if (role === 'cashier' || role === 'merchant' || role === 'marketing') return false;
-  return true;
+  return hasAdminPermission(result, requiredPermission);
 }
 
 /**
- * Middleware: returns true if authorized, sends 401 and returns false otherwise.
+ * Middleware: returns true if authorized, sends 401/403 and returns false otherwise.
  */
-export async function requireAdmin(req, res) {
-  const authorized = await isAdminRequest(req);
-  if (authorized) return true;
+export async function requireAdmin(req, res, requiredPermission = null) {
+  const cookies = parseCookies(req.headers.cookie);
+  const sessionId = cookies[COOKIE_NAME];
+  const result = await verifySession(sessionId);
 
-  res.statusCode = 401;
-  res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  res.setHeader('Cache-Control', 'no-store');
-  res.end(JSON.stringify({ error: 'Unauthorized' }));
-  return false;
+  if (!result.ok) {
+    res.statusCode = 401;
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store');
+    res.end(JSON.stringify({ error: 'Unauthorized' }));
+    return false;
+  }
+
+  if (!hasAdminPermission(result, requiredPermission)) {
+    res.statusCode = 403;
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store');
+    res.end(JSON.stringify({ error: 'No tienes permiso para realizar esta acción.' }));
+    return false;
+  }
+
+  req.adminAuth = result;
+  return true;
+}
+
+export async function requireSuperAdmin(req, res) {
+  const cookies = parseCookies(req.headers.cookie);
+  const sessionId = cookies[COOKIE_NAME];
+  const result = await verifySession(sessionId);
+
+  if (!result.ok) {
+    res.statusCode = 401;
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store');
+    res.end(JSON.stringify({ error: 'Unauthorized' }));
+    return false;
+  }
+
+  if (!isSuperAdminAuth(result)) {
+    res.statusCode = 403;
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store');
+    res.end(JSON.stringify({ error: 'Solo el superadministrador puede realizar esta acción.' }));
+    return false;
+  }
+
+  req.adminAuth = result;
+  return true;
 }
 
 export async function isAdminOrMarketingRequest(req) {

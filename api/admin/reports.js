@@ -200,7 +200,7 @@ export default async function handler(req, res) {
     return;
   }
 
-  if (!(await requireAdmin(req, res))) return;
+  if (!(await requireAdmin(req, res, 'reportes'))) return;
 
   try {
     const url = new URL(req.url, 'http://localhost');

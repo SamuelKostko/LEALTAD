@@ -4,7 +4,7 @@ import { requireAdmin } from '../_lib/adminAuth.js';
 import crypto from 'node:crypto';
 
 export default async function handler(req, res) {
-  if (!(await requireAdmin(req, res))) return;
+  if (!(await requireAdmin(req, res, 'marketing'))) return;
 
   const db = getFirestoreDb();
   const collection = db.collection('marketing');

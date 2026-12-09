@@ -1,6 +1,6 @@
 import { FieldValue } from 'firebase-admin/firestore';
 import { readJsonBody, sendJson } from '../_lib/http.js';
-import { verifySession } from '../_lib/adminAuth.js';
+import { hasAdminPermission, verifySession } from '../_lib/adminAuth.js';
 import { getFirestoreDb } from '../_lib/firestore.js';
 import crypto from 'crypto';
 
@@ -30,8 +30,7 @@ export default async function handler(req, res) {
     return sendJson(res, 401, { error: 'No autorizado.' });
   }
 
-  const requesterRole = String(auth.data?.role ?? '').trim().toLowerCase();
-  if (requesterRole === 'cashier' || requesterRole === 'merchant') {
+  if (!hasAdminPermission(auth, 'comercios')) {
     return sendJson(res, 403, { error: 'No autorizado.' });
   }
 

@@ -10,6 +10,13 @@ window.formatPts = (value) => {
   return String(Math.round(n * 100) / 100);
 };
 
+const escapeHtml = (str) => String(str ?? "")
+  .replace(/&/g, "&amp;")
+  .replace(/</g, "&lt;")
+  .replace(/>/g, "&gt;")
+  .replace(/"/g, "&quot;")
+  .replace(/'/g, "&#39;");
+
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("/service-worker.js").then(reg => {
@@ -613,7 +620,6 @@ if (qrButton) {
     const goQrBtn = document.getElementById("adminHeaderGoQr");
     const logoutBtn = document.getElementById("adminHeaderLogout");
     const adminLogoutBtn = document.getElementById("adminLogout");
-    const adminResetTxsBtn = document.getElementById("adminResetTxsBtnSidebar");
     const adminCreditPointsBtn = document.getElementById("adminCreditPointsBtn");
     const adminCreateCashierBtn = document.getElementById("adminCreateCashierBtn");
     const adminCreateMerchantBtn = document.getElementById("adminCreateMerchantBtn");
@@ -685,6 +691,12 @@ if (qrButton) {
     const navMarketing = document.getElementById("aNavMarketing");
     const panelStartup = document.getElementById("aPanelStartup");
     const navStartup = document.getElementById("aNavStartup");
+    const panelCreditPoints = document.getElementById("aPanelCreditPoints");
+    const navCreditPoints = document.getElementById("aNavCreditPoints");
+    const panelAdmins = document.getElementById("aPanelAdmins");
+    const navAdmins = document.getElementById("aNavAdmins");
+    const panelAuditoria = document.getElementById("aPanelAuditoria");
+    const navAuditoria = document.getElementById("aNavAuditoria");
     
 
     const reportRefresh = document.getElementById("adminReportRefresh");
@@ -820,6 +832,24 @@ if (qrButton) {
       if (Number.isNaN(d.getTime())) return "\u2014";
       return d.toLocaleString("es-VE", { year: "2-digit", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
     };
+    const getTxBadgeInfo = (rawType) => {
+      const t = String(rawType || "").toLowerCase();
+      if (t.includes("canje") || t.includes("redeem") || t.includes("debit") || t.includes("retiro")) {
+        return { cls: "aBadge--debit", sign: "-", label: rawType || "Canje" };
+      }
+      if (t.includes("compra") || t.includes("buy") || t.includes("bono") || t.includes("refer")) {
+        return { cls: "aBadge--indigo", sign: "+", label: rawType || "Bono" };
+      }
+      return { cls: "aBadge--credit", sign: "+", label: rawType || "Crédito" };
+    };
+
+    const getTxStatusBadge = (rawStatus) => {
+      const s = String(rawStatus || "").toLowerCase();
+      if (s.includes("pend") || s.includes("wait")) return { cls: "aBadge--warn", label: rawStatus || "Pendiente" };
+      if (s.includes("cancel") || s.includes("rechaz") || s.includes("fail") || s.includes("error")) return { cls: "aBadge--danger", label: rawStatus || "Cancelada" };
+      return { cls: "aBadge--ok", label: rawStatus || "Completada" };
+    };
+
     const renderTxTable = (container, txs, mode) => {
       if (!container) return;
       container.innerHTML = "";
@@ -848,6 +878,9 @@ if (qrButton) {
         const pts = Number.isFinite(Number(t.points)) ? Number(t.points) : 0;
         const before = Number.isFinite(Number(t.balanceBefore)) ? Number(t.balanceBefore) : null;
         const after = Number.isFinite(Number(t.balanceAfter)) ? Number(t.balanceAfter) : null;
+        const typeInfo = getTxBadgeInfo(t.type);
+        const statusInfo = getTxStatusBadge(t.status);
+
         const addCell = (label, text, cls) => {
           const c = document.createElement("div");
           c.className = "aTxCell" + (cls ? ` ${cls}` : "");
@@ -855,19 +888,33 @@ if (qrButton) {
           c.textContent = text;
           row.appendChild(c);
         };
-        addCell("Fecha", formatTxDate(t));
-        addCell("Tipo", String(t.type || "\u2014"));
-        addCell("Estado", String(t.status || "\u2014"), "aTxCell--strong");
-        addCell("Pts", formatPts(pts), "aTxCell--pts");
+        const addBadgeCell = (label, badgeInfo) => {
+          const c = document.createElement("div");
+          c.className = "aTxCell";
+          c.setAttribute("data-label", label);
+          c.innerHTML = `<span class="aBadge ${badgeInfo.cls}">${escapeHtml(badgeInfo.label)}</span>`;
+          row.appendChild(c);
+        };
+
+        addCell("Fecha", formatTxDate(t), "aTxCell--date");
+        addBadgeCell("Tipo", typeInfo);
+        addBadgeCell("Estado", statusInfo);
+
+        const ptsCell = document.createElement("div");
+        ptsCell.className = `aTxCell aTxCell--pts ${typeInfo.sign === "-" ? "aTxCell--ptsNeg" : "aTxCell--ptsPos"}`;
+        ptsCell.setAttribute("data-label", "Pts");
+        ptsCell.textContent = `${typeInfo.sign}${formatPts(Math.abs(pts))}`;
+        row.appendChild(ptsCell);
+
         if (mode === "card") {
           addCell("Antes", before === null ? "\u2014" : formatPts(before));
           addCell("Despu\xE9s", after === null ? "\u2014" : formatPts(after));
         } else {
-          addCell("Cliente", String((t == null ? void 0 : t.name) || (t == null ? void 0 : t.token) || "\u2014"));
+          addCell("Cliente", String((t == null ? void 0 : t.name) || (t == null ? void 0 : t.token) || "\u2014"), "aTxCell--strong");
         }
         addCell("Sede", String(t.branchName || "\u2014"));
-        addCell("Descripci\xF3n", String(t.description || "\u2014"));
-        
+        addCell("Descripci\xF3n", String(t.description || "\u2014"), "aTxCell--desc");
+
         const actionsCell = document.createElement("div");
         actionsCell.className = "aTxCell aTxCell--actions";
         const delBtn = document.createElement("button");
@@ -887,6 +934,50 @@ if (qrButton) {
     const showDash = () => {
       if (dash) dash.hidden = false;
     };
+    let currentAdminMe = { isSuperAdmin: true, permissions: [] };
+    const hasPerm = (perm) => {
+      if (!perm) return true;
+      if (currentAdminMe?.isSuperAdmin) return true;
+      return Array.isArray(currentAdminMe?.permissions) && currentAdminMe.permissions.includes(perm);
+    };
+
+    const PERM_LABELS = {
+      clientes: "Clientes",
+      transacciones: "Transacciones",
+      metricas: "Información",
+      pendientes: "Compras de Puntos",
+      cajeros: "Cajeros",
+      comercios: "Comercios",
+      sedes: "Sedes",
+      reportes: "Reportes",
+      referidos: "Referidos",
+      marketing: "Promotores",
+      startup: "Inicio de App",
+      qr: "Crear QR",
+      credit_points: "Cargar Puntos"
+    };
+
+    const mobileDrawer = document.getElementById("aMobileDrawer");
+    const mobileDrawerBackdrop = document.getElementById("aMobileDrawerBackdrop");
+    const mobileDrawerClose = document.getElementById("aMobileDrawerClose");
+    const mobNavMoreBtn = document.getElementById("aMobNavMoreBtn");
+
+    const openMobileDrawer = () => {
+      if (!mobileDrawer) return;
+      mobileDrawer.classList.add("is-open");
+      mobileDrawer.setAttribute("aria-hidden", "false");
+      if (mobNavMoreBtn) mobNavMoreBtn.setAttribute("aria-expanded", "true");
+    };
+    const closeMobileDrawer = () => {
+      if (!mobileDrawer) return;
+      mobileDrawer.classList.remove("is-open");
+      mobileDrawer.setAttribute("aria-hidden", "true");
+      if (mobNavMoreBtn) mobNavMoreBtn.setAttribute("aria-expanded", "false");
+    };
+    if (mobNavMoreBtn) mobNavMoreBtn.addEventListener("click", openMobileDrawer);
+    if (mobileDrawerBackdrop) mobileDrawerBackdrop.addEventListener("click", closeMobileDrawer);
+    if (mobileDrawerClose) mobileDrawerClose.addEventListener("click", closeMobileDrawer);
+
     const switchPanel = (panel) => {
       if (panelClientes) panelClientes.hidden = panel !== "clientes";
       if (panelTx) panelTx.hidden = panel !== "transacciones";
@@ -899,129 +990,452 @@ if (qrButton) {
       if (panelReferidos) panelReferidos.hidden = panel !== "referidos";
       if (panelMarketing) panelMarketing.hidden = panel !== "marketing";
       if (panelStartup) panelStartup.hidden = panel !== "startup";
+      if (panelCreditPoints) panelCreditPoints.hidden = panel !== "credit_points";
+      if (panelAdmins) panelAdmins.hidden = panel !== "admins";
+      if (panelAuditoria) panelAuditoria.hidden = panel !== "auditoria";
 
-      if (navClientes) navClientes.classList.toggle("is-active", panel === "clientes");
-      if (navTx) navTx.classList.toggle("is-active", panel === "transacciones");
-      if (navPendingPayments) navPendingPayments.classList.toggle("is-active", panel === "pendientes");
-      if (navStats) navStats.classList.toggle("is-active", panel === "metricas");
-      if (navCajeros) navCajeros.classList.toggle("is-active", panel === "cajeros");
-      if (navComercios) navComercios.classList.toggle("is-active", panel === "comercios");
-      if (navSedes) navSedes.classList.toggle("is-active", panel === "sedes");
-      if (navReportes) navReportes.classList.toggle("is-active", panel === "reportes");
-      if (navReferidos) navReferidos.classList.toggle("is-active", panel === "referidos");
-      if (navMarketing) navMarketing.classList.toggle("is-active", panel === "marketing");
-      if (navStartup) navStartup.classList.toggle("is-active", panel === "startup");
+      document.querySelectorAll(".aSidebar__navItem[data-panel], .aMobileDrawer__tile[data-panel]").forEach((btn) => {
+        btn.classList.toggle("is-active", btn.getAttribute("data-panel") === panel);
+      });
 
-      
-      const mobClientes = document.getElementById("aMobNavClientes");
-      const mobTx = document.getElementById("aMobNavTx");
-      const mobPendingPayments = document.getElementById("aMobNavPendingPayments");
-      const mobStats = document.getElementById("aMobNavStats");
-      const mobCajeros = document.getElementById("aMobNavCajeros");
-      const mobComercios2 = document.getElementById("aMobNavComercios");
-      const mobSedes = document.getElementById("aMobNavSedes");
-      const mobReportes = document.getElementById("aMobNavReportes");
-      const mobReferidos = document.getElementById("aMobNavReferidos");
-
-      if (mobClientes) mobClientes.classList.toggle("is-active", panel === "clientes");
-      if (mobTx) mobTx.classList.toggle("is-active", panel === "transacciones");
-      if (mobPendingPayments) mobPendingPayments.classList.toggle("is-active", panel === "pendientes");
-      if (mobStats) mobStats.classList.toggle("is-active", panel === "metricas");
-      if (mobCajeros) mobCajeros.classList.toggle("is-active", panel === "cajeros");
-      if (mobComercios2) mobComercios2.classList.toggle("is-active", panel === "comercios");
-      if (mobSedes) mobSedes.classList.toggle("is-active", panel === "sedes");
-      if (mobReportes) mobReportes.classList.toggle("is-active", panel === "reportes");
-      if (mobReferidos) mobReferidos.classList.toggle("is-active", panel === "referidos");
+      const bottomBarPanels = ["clientes", "transacciones", "metricas"];
+      document.querySelectorAll(".aMobileNav__item[data-panel]").forEach((btn) => {
+        btn.classList.toggle("is-active", btn.getAttribute("data-panel") === panel);
+      });
+      if (mobNavMoreBtn) {
+        mobNavMoreBtn.classList.toggle("is-active", !bottomBarPanels.includes(panel));
+      }
 
       const main = document.querySelector(".aDash__main");
       if (main) main.scrollTop = 0;
     };
-    if (navClientes) navClientes.addEventListener("click", () => {
-      switchPanel("clientes");
-      loadClients();
-    });
-    if (navTx) navTx.addEventListener("click", () => {
-      switchPanel("transacciones");
-      currentTxLimit = 10;
-      loadAllTransactions("");
-    });
-    if (navPendingPayments) navPendingPayments.addEventListener("click", () => {
-      switchPanel("pendientes");
-      loadPendingPayments();
-    });
-    if (navStats) navStats.addEventListener("click", () => {
-      switchPanel("metricas");
-      loadAdminStats();
-    });
-    if (navCajeros) navCajeros.addEventListener("click", () => {
-      switchPanel("cajeros");
-      loadCashiers();
-    });
-    if (navComercios) navComercios.addEventListener("click", () => {
-      switchPanel("comercios");
-      loadMerchants();
-    });
-    if (navSedes) navSedes.addEventListener("click", () => {
-      switchPanel("sedes");
-      loadSedesStats();
-    });
-    if (navReportes) navReportes.addEventListener("click", () => {
-      switchPanel("reportes");
-      loadAdminReports();
-      loadReportsConfig();
-    });
-    if (navReferidos) navReferidos.addEventListener("click", () => {
-      switchPanel("referidos");
-    });
-    if (navMarketing) navMarketing.addEventListener("click", () => {
-      switchPanel("marketing");
-      loadMarketingUsers();
-      loadRedeemedPromotions();
-    });
-    if (navStartup) navStartup.addEventListener("click", () => {
-      switchPanel("startup");
-      loadAdminPopupConfig();
+
+    const loadAdminsList = async () => {
+      const listEl = document.getElementById("adminsList");
+      const resEl = document.getElementById("adminsListResult");
+      if (!listEl) return;
+      if (resEl) resEl.textContent = "Cargando administradores...";
+      try {
+        const data = await apiGet("/api/admin/admins");
+        if (resEl) resEl.textContent = "";
+        const admins = Array.isArray(data?.admins) ? data.admins : [];
+        if (!admins.length) {
+          listEl.innerHTML = `<div class="aEmpty">Aún no has creado administradores secundarios. Haz clic en "+ Nuevo Administrador".</div>`;
+          return;
+        }
+        listEl.innerHTML = "";
+        admins.forEach((adm) => {
+          const card = document.createElement("div");
+          card.className = "aAdminCard";
+
+          const perms = Array.isArray(adm.permissions) ? adm.permissions : [];
+          const chipsHtml = perms.length
+            ? perms.map((p) => `<span class="aPermChip">${escapeHtml(PERM_LABELS[p] || p)}</span>`).join("")
+            : `<span style="font-size:12px; color:rgba(255,255,255,0.4);">Sin permisos asignados</span>`;
+
+          card.innerHTML = `
+            <div class="aAdminCard__top">
+              <div>
+                <div class="aAdminCard__name">
+                  <span>${escapeHtml(adm.name || "Sin nombre")}</span>
+                  <span class="aAdminCard__badge ${adm.active ? "aAdminCard__badge--active" : "aAdminCard__badge--inactive"}">
+                    ${adm.active ? "Activo" : "Desactivado"}
+                  </span>
+                </div>
+                <div class="aAdminCard__email">${escapeHtml(adm.email || "")}</div>
+              </div>
+              <div class="aAdminCard__actions">
+                <button class="aBtn aBtn--ghost" type="button" data-adm-action="edit" style="padding:6px 12px; font-size:12px;">Editar</button>
+                <button class="aBtn aBtn--ghost" type="button" data-adm-action="toggle" style="padding:6px 12px; font-size:12px;">${adm.active ? "Desactivar" : "Activar"}</button>
+                <button class="aBtn aBtn--danger" type="button" data-adm-action="delete" style="padding:6px 12px; font-size:12px;">Eliminar</button>
+              </div>
+            </div>
+            <div class="aAdminCard__perms">${chipsHtml}</div>
+          `;
+
+          card.querySelector('[data-adm-action="edit"]').addEventListener("click", () => {
+            openAdminForm(adm);
+          });
+          card.querySelector('[data-adm-action="toggle"]').addEventListener("click", async () => {
+            try {
+              await apiSend("/api/admin/admins", "PUT", { id: adm.id, active: !adm.active });
+              loadAdminsList();
+            } catch (err) {
+              if (resEl) resEl.textContent = err?.message || "Error al cambiar estado.";
+            }
+          });
+          card.querySelector('[data-adm-action="delete"]').addEventListener("click", async () => {
+            if (!window.confirm(`¿Eliminar al administrador "${adm.name}" (${adm.email})?`)) return;
+            try {
+              await apiSend("/api/admin/admins", "DELETE", { id: adm.id });
+              loadAdminsList();
+            } catch (err) {
+              if (resEl) resEl.textContent = err?.message || "Error al eliminar.";
+            }
+          });
+
+          listEl.appendChild(card);
+        });
+      } catch (err) {
+        if (resEl) resEl.textContent = err?.message || "Error al cargar administradores.";
+      }
+    };
+
+    const adminFormCard = document.getElementById("adminFormCard");
+    const admFormId = document.getElementById("admFormId");
+    const admFormTitle = document.getElementById("admFormTitle");
+    const admFormName = document.getElementById("admFormName");
+    const admFormEmail = document.getElementById("admFormEmail");
+    const admFormPassword = document.getElementById("admFormPassword");
+    const admFormPassHint = document.getElementById("admFormPassHint");
+    const admFormActive = document.getElementById("admFormActive");
+    const admFormResult = document.getElementById("admFormResult");
+
+    const openAdminForm = (adm = null) => {
+      if (!adminFormCard) return;
+      adminFormCard.hidden = false;
+      if (admFormResult) admFormResult.textContent = "";
+      if (adm) {
+        if (admFormId) admFormId.value = adm.id || "";
+        if (admFormTitle) admFormTitle.textContent = `Editar: ${adm.name || adm.email}`;
+        if (admFormName) admFormName.value = adm.name || "";
+        if (admFormEmail) admFormEmail.value = adm.email || "";
+        if (admFormPassword) admFormPassword.value = "";
+        if (admFormPassHint) admFormPassHint.textContent = "(dejar vacío para mantener la actual)";
+        if (admFormActive) admFormActive.checked = adm.active !== false;
+        const perms = new Set(Array.isArray(adm.permissions) ? adm.permissions : []);
+        document.querySelectorAll('input[name="admPerm"]').forEach((cb) => {
+          cb.checked = perms.has(cb.value);
+        });
+      } else {
+        if (admFormId) admFormId.value = "";
+        if (admFormTitle) admFormTitle.textContent = "Nuevo Administrador";
+        if (admFormName) admFormName.value = "";
+        if (admFormEmail) admFormEmail.value = "";
+        if (admFormPassword) admFormPassword.value = "";
+        if (admFormPassHint) admFormPassHint.textContent = "";
+        if (admFormActive) admFormActive.checked = true;
+        document.querySelectorAll('input[name="admPerm"]').forEach((cb) => {
+          cb.checked = false;
+        });
+      }
+      adminFormCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+
+    const closeAdminForm = () => {
+      if (adminFormCard) adminFormCard.hidden = true;
+    };
+
+    const adminNewAdminBtn = document.getElementById("adminNewAdminBtn");
+    const admFormCloseBtn = document.getElementById("admFormCloseBtn");
+    const admFormCancelBtn = document.getElementById("admFormCancelBtn");
+    const admFormSaveBtn = document.getElementById("admFormSaveBtn");
+    const admPermSelectAll = document.getElementById("admPermSelectAll");
+    const admPermClearAll = document.getElementById("admPermClearAll");
+    const adminAdminsRefresh = document.getElementById("adminAdminsRefresh");
+
+    if (adminNewAdminBtn) adminNewAdminBtn.addEventListener("click", () => openAdminForm(null));
+    if (admFormCloseBtn) admFormCloseBtn.addEventListener("click", closeAdminForm);
+    if (admFormCancelBtn) admFormCancelBtn.addEventListener("click", closeAdminForm);
+    if (adminAdminsRefresh) adminAdminsRefresh.addEventListener("click", loadAdminsList);
+    if (admPermSelectAll) {
+      admPermSelectAll.addEventListener("click", () => {
+        document.querySelectorAll('input[name="admPerm"]').forEach((cb) => { cb.checked = true; });
+      });
+    }
+    if (admPermClearAll) {
+      admPermClearAll.addEventListener("click", () => {
+        document.querySelectorAll('input[name="admPerm"]').forEach((cb) => { cb.checked = false; });
+      });
+    }
+    if (admFormSaveBtn) {
+      admFormSaveBtn.addEventListener("click", async () => {
+        const id = String(admFormId?.value || "").trim();
+        const name = String(admFormName?.value || "").trim();
+        const email = String(admFormEmail?.value || "").trim();
+        const password = String(admFormPassword?.value || "").trim();
+        const active = Boolean(admFormActive?.checked);
+        const permissions = Array.from(document.querySelectorAll('input[name="admPerm"]:checked')).map((cb) => cb.value);
+
+        if (!name || !email) {
+          if (admFormResult) admFormResult.textContent = "Nombre y correo/usuario son requeridos.";
+          return;
+        }
+        if (!id && password.length < 4) {
+          if (admFormResult) admFormResult.textContent = "La contraseña debe tener al menos 4 caracteres.";
+          return;
+        }
+
+        admFormSaveBtn.disabled = true;
+        if (admFormResult) admFormResult.textContent = "Guardando...";
+        try {
+          if (id) {
+            const payload = { id, name, email, active, permissions };
+            if (password) payload.password = password;
+            await apiSend("/api/admin/admins", "PUT", payload);
+          } else {
+            await apiSend("/api/admin/admins", "POST", { name, email, password, active, permissions });
+          }
+          closeAdminForm();
+          loadAdminsList();
+        } catch (err) {
+          if (admFormResult) admFormResult.textContent = err?.message || "Error al guardar.";
+        } finally {
+          admFormSaveBtn.disabled = false;
+        }
+      });
+    }
+
+    let cachedAuditLogs = [];
+    const AUDIT_CAT_LABELS = {
+      admins: "Administradores",
+      referidos: "Referidos",
+      reportes: "Reportes",
+      startup: "Inicio de App",
+      puntos: "Carga de Puntos",
+      pendientes: "Compras de Puntos",
+      transacciones: "Transacciones",
+      general: "General"
+    };
+
+    const renderAuditLogs = () => {
+      const listEl = document.getElementById("auditLogsList");
+      const q = String(document.getElementById("auditSearchInput")?.value || "").trim().toLowerCase();
+      const cat = String(document.getElementById("auditCategoryFilter")?.value || "all");
+      const roleFilter = String(document.getElementById("auditRoleFilter")?.value || "all");
+      if (!listEl) return;
+
+      const filtered = cachedAuditLogs.filter((item) => {
+        if (cat !== "all" && item.category !== cat) return false;
+        if (roleFilter !== "all" && item.actorRole !== roleFilter) return false;
+        if (!q) return true;
+        return (
+          String(item.action || "").toLowerCase().includes(q) ||
+          String(item.actorName || "").toLowerCase().includes(q) ||
+          String(item.actorEmail || "").toLowerCase().includes(q) ||
+          String(item.target || "").toLowerCase().includes(q) ||
+          String(item.details || "").toLowerCase().includes(q)
+        );
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="aTxEmpty">No hay registros de auditoría para mostrar.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = "";
+      filtered.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "aAuditCard";
+        const dt = item.timestampMs ? new Date(item.timestampMs) : null;
+        const dateTimeStr = dt && !isNaN(dt.getTime())
+          ? dt.toLocaleString("es-VE", { dateStyle: "medium", timeStyle: "medium" })
+          : "Fecha desconocida";
+        const roleBadgeCls = item.actorRole === "superadmin" ? "aBadge--indigo" : "aBadge--ok";
+        const roleLabel = item.actorRole === "superadmin" ? "Superadmin" : (item.actorRole === "admin" ? "Admin" : item.actorRole);
+        const catLabel = AUDIT_CAT_LABELS[item.category] || item.category;
+
+        card.innerHTML = `
+          <div class="aAuditCard__top">
+            <div class="aAuditCard__action">
+              <span>${escapeHtml(item.action)}</span>
+              <span class="aBadge aBadge--muted">${escapeHtml(catLabel)}</span>
+            </div>
+            <div class="aAuditCard__time">${escapeHtml(dateTimeStr)}</div>
+          </div>
+          <div class="aAuditCard__meta">
+            <span class="aBadge ${roleBadgeCls}">${escapeHtml(roleLabel)}</span>
+            <strong>${escapeHtml(item.actorName || "Desconocido")}</strong>
+            ${item.actorEmail ? `<span>(${escapeHtml(item.actorEmail)})</span>` : ""}
+            ${item.target ? `<span>· Objetivo: <strong>${escapeHtml(item.target)}</strong></span>` : ""}
+          </div>
+          ${item.details ? `<div class="aAuditCard__details">${escapeHtml(item.details)}</div>` : ""}
+        `;
+        listEl.appendChild(card);
+      });
+    };
+
+    const toLocalIsoDate = (d) => {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    };
+
+    let auditInitialized = false;
+    const loadAuditLogs = async () => {
+      const listEl = document.getElementById("auditLogsList");
+      const resEl = document.getElementById("auditLogsResult");
+      if (!listEl) return;
+      const fromEl = document.getElementById("auditDateFrom");
+      const toEl = document.getElementById("auditDateTo");
+      if (!auditInitialized) {
+        auditInitialized = true;
+        const todayStr = toLocalIsoDate(new Date());
+        if (fromEl && !fromEl.value) fromEl.value = todayStr;
+        if (toEl && !toEl.value) toEl.value = todayStr;
+      }
+      if (resEl) resEl.textContent = "Cargando registros de auditoría...";
+      try {
+        const fromVal = String(fromEl?.value || "").trim();
+        const toVal = String(toEl?.value || "").trim();
+        const params = new URLSearchParams({ limit: "200" });
+        if (fromVal) params.set("from", fromVal);
+        if (toVal) params.set("to", toVal);
+        const data = await apiGet(`/api/admin/audit-logs?${params.toString()}`);
+        cachedAuditLogs = Array.isArray(data?.logs) ? data.logs : [];
+        if (resEl) resEl.textContent = "";
+        renderAuditLogs();
+      } catch (err) {
+        if (resEl) resEl.textContent = err?.message || "Error al cargar auditoría.";
+      }
+    };
+
+    const auditRefreshBtn = document.getElementById("adminAuditRefresh");
+    const auditSearchInput = document.getElementById("auditSearchInput");
+    const auditCategoryFilter = document.getElementById("auditCategoryFilter");
+    const auditRoleFilter = document.getElementById("auditRoleFilter");
+    const auditDateFrom = document.getElementById("auditDateFrom");
+    const auditDateTo = document.getElementById("auditDateTo");
+    const auditDatePresets = document.getElementById("auditDatePresets");
+
+    if (auditRefreshBtn) auditRefreshBtn.addEventListener("click", loadAuditLogs);
+    if (auditSearchInput) auditSearchInput.addEventListener("input", renderAuditLogs);
+    if (auditCategoryFilter) auditCategoryFilter.addEventListener("change", renderAuditLogs);
+    if (auditRoleFilter) auditRoleFilter.addEventListener("change", renderAuditLogs);
+    if (auditDateFrom) {
+      auditDateFrom.addEventListener("change", () => {
+        auditDatePresets?.querySelectorAll(".aFilterBtn").forEach((b) => b.classList.remove("is-active"));
+        loadAuditLogs();
+      });
+    }
+    if (auditDateTo) {
+      auditDateTo.addEventListener("change", () => {
+        auditDatePresets?.querySelectorAll(".aFilterBtn").forEach((b) => b.classList.remove("is-active"));
+        loadAuditLogs();
+      });
+    }
+    if (auditDatePresets) {
+      auditDatePresets.addEventListener("click", (e) => {
+        const btn = e.target.closest(".aFilterBtn[data-audit-range]");
+        if (!btn) return;
+        const range = btn.getAttribute("data-audit-range");
+        auditDatePresets.querySelectorAll(".aFilterBtn").forEach((b) => b.classList.toggle("is-active", b === btn));
+
+        const today = new Date();
+        if (range === "all") {
+          if (auditDateFrom) auditDateFrom.value = "";
+          if (auditDateTo) auditDateTo.value = "";
+        } else if (range === "today") {
+          const s = toLocalIsoDate(today);
+          if (auditDateFrom) auditDateFrom.value = s;
+          if (auditDateTo) auditDateTo.value = s;
+        } else if (range === "7d") {
+          const start = new Date(today.getTime() - 6 * 86400000);
+          if (auditDateFrom) auditDateFrom.value = toLocalIsoDate(start);
+          if (auditDateTo) auditDateTo.value = toLocalIsoDate(today);
+        } else if (range === "30d") {
+          const start = new Date(today.getTime() - 29 * 86400000);
+          if (auditDateFrom) auditDateFrom.value = toLocalIsoDate(start);
+          if (auditDateTo) auditDateTo.value = toLocalIsoDate(today);
+        }
+        loadAuditLogs();
+      });
+    }
+
+    const navigateToPanel = (panel) => {
+      if ((panel === "admins" || panel === "auditoria") && !currentAdminMe?.isSuperAdmin) return;
+      if (panel !== "admins" && panel !== "auditoria" && !hasPerm(panel)) return;
+
+      switchPanel(panel);
+      closeMobileDrawer();
+
+      if (panel === "clientes") loadClients();
+      else if (panel === "transacciones") {
+        currentTxLimit = 10;
+        loadAllTransactions("");
+      } else if (panel === "pendientes") loadPendingPayments();
+      else if (panel === "metricas") loadAdminStats();
+      else if (panel === "cajeros") loadCashiers();
+      else if (panel === "comercios") loadMerchants();
+      else if (panel === "sedes") loadSedesStats();
+      else if (panel === "reportes") {
+        loadAdminReports();
+        loadReportsConfig();
+      } else if (panel === "marketing") {
+        loadMarketingUsers();
+        loadRedeemedPromotions();
+      } else if (panel === "startup") loadAdminPopupConfig();
+      else if (panel === "credit_points") {
+        if (!allCards || !allCards.length) loadClients();
+        const creditSearchEl = document.getElementById("creditClientSearch");
+        if (creditSearchEl) setTimeout(() => creditSearchEl.focus(), 60);
+      } else if (panel === "admins") loadAdminsList();
+      else if (panel === "auditoria") loadAuditLogs();
+    };
+
+    document.querySelectorAll(".aSidebar__navItem[data-panel], .aMobileNav__item[data-panel], .aMobileDrawer__tile[data-panel]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const panel = btn.getAttribute("data-panel");
+        if (panel) navigateToPanel(panel);
+      });
     });
 
-    const mobNavClientes = document.getElementById("aMobNavClientes");
-    const mobNavTx = document.getElementById("aMobNavTx");
-    const mobNavStats = document.getElementById("aMobNavStats");
-    const mobNavCajerosLocal = document.getElementById("aMobNavCajeros");
+    const mobDrawerCreditBtn = document.getElementById("aMobDrawerCreditBtn");
+    const mobDrawerCashierBtn = document.getElementById("aMobDrawerCashierBtn");
+    const mobDrawerMerchantBtn = document.getElementById("aMobDrawerMerchantBtn");
     const mobNavLogout = document.getElementById("aMobNavLogout");
-    if (mobNavClientes) mobNavClientes.addEventListener("click", () => {
-      switchPanel("clientes");
-      loadClients();
+
+    if (mobDrawerCreditBtn) mobDrawerCreditBtn.addEventListener("click", () => {
+      closeMobileDrawer();
+      if (adminCreditPointsBtn) adminCreditPointsBtn.click();
     });
-    if (mobNavTx) mobNavTx.addEventListener("click", () => {
-      switchPanel("transacciones");
-      currentTxLimit = 10;
-      loadAllTransactions("");
+    if (mobDrawerCashierBtn) mobDrawerCashierBtn.addEventListener("click", () => {
+      closeMobileDrawer();
+      if (adminCreateCashierBtn) adminCreateCashierBtn.click();
     });
-    if (mobNavStats) mobNavStats.addEventListener("click", () => {
-      switchPanel("metricas");
-      loadAdminStats();
+    if (mobDrawerMerchantBtn) mobDrawerMerchantBtn.addEventListener("click", () => {
+      closeMobileDrawer();
+      if (adminCreateMerchantBtn) adminCreateMerchantBtn.click();
     });
-    if (mobNavCajerosLocal) mobNavCajerosLocal.addEventListener("click", () => {
-      switchPanel("cajeros");
-      loadCashiers();
-    });
-    const mobNavComerciosLocal = document.getElementById("aMobNavComercios");
-    if (mobNavComerciosLocal) mobNavComerciosLocal.addEventListener("click", () => {
-      switchPanel("comercios");
-      loadMerchants();
-    });
-    if (mobNavSedes) mobNavSedes.addEventListener("click", () => {
-      switchPanel("sedes");
-      loadSedesStats();
-    });
-    if (mobNavReportes) mobNavReportes.addEventListener("click", () => {
-      switchPanel("reportes");
-      loadAdminReports();
-      loadReportsConfig();
-    });
-    if (mobNavReferidos) mobNavReferidos.addEventListener("click", () => {
-      switchPanel("referidos");
-    });
+
+    const applyAdminPermissions = (meData) => {
+      currentAdminMe = {
+        isSuperAdmin: Boolean(meData?.isSuperAdmin),
+        permissions: Array.isArray(meData?.permissions) ? meData.permissions : []
+      };
+
+      const brandTitle = document.getElementById("aSidebarBrandTitle");
+      const brandSub = document.getElementById("aSidebarBrandSub");
+      const drawerTitle = document.getElementById("aMobileDrawerTitle");
+      const drawerSub = document.getElementById("aMobileDrawerSub");
+
+      const displayTitle = currentAdminMe.isSuperAdmin
+        ? "Superadmin"
+        : (meData?.name ? String(meData.name) : "Administrador");
+      const displaySub = currentAdminMe.isSuperAdmin
+        ? "Control total"
+        : (meData?.email || "Acceso personalizado");
+
+      if (brandTitle) brandTitle.textContent = displayTitle;
+      if (brandSub) brandSub.textContent = displaySub;
+      if (drawerTitle) drawerTitle.textContent = displayTitle;
+      if (drawerSub) drawerSub.textContent = displaySub;
+
+      document.querySelectorAll('[data-superadmin-only="true"]').forEach((el) => {
+        el.hidden = !currentAdminMe.isSuperAdmin;
+      });
+
+      document.querySelectorAll("[data-perm]").forEach((el) => {
+        const perm = el.getAttribute("data-perm");
+        el.hidden = !hasPerm(perm);
+      });
+
+      document.querySelectorAll(".aSidebar__group, .aMobileDrawer__group[data-group]").forEach((group) => {
+        const visibleItems = group.querySelectorAll("[data-panel]:not([hidden])");
+        group.hidden = visibleItems.length === 0;
+      });
+    };
 
 
     if (goQrBtn) goQrBtn.addEventListener("click", () => {
@@ -1040,104 +1454,196 @@ if (qrButton) {
     if (mobNavLogout) mobNavLogout.addEventListener("click", (e) => doLogout(e));
     if (adminLogoutBtn) adminLogoutBtn.addEventListener("click", doLogout);
 
-    const doResetTransactions = async () => {
-      const password = window.prompt("\xBFEst\xE1s seguro de que deseas reiniciar todas las transacciones?\n\nEsta acci\xF3n eliminar\xE1 el historial completo y dejar\xE1 los saldos en 0.\n\nPOR FAVOR, INGRESA TU CLAVE PARA CONFIRMAR:");
-      
-      if (password === null) return; // Cancelled
-      if (!password.trim()) {
-        alert("Se requiere la clave para proceder.");
-        return;
-      }
-
-      try {
-        const res = await fetch("/api/admin/reset-transactions", { 
-          method: "POST", 
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ password: password.trim() }),
-          credentials: "include" 
-        });
-        const data = await res.json().catch(() => null);
-        
-        if (!res.ok || !(data == null ? void 0 : data.ok)) {
-          alert("Error al reiniciar: " + ((data == null ? void 0 : data.error) || "Desconocido"));
-          return;
-        }
-        
-        alert("Reinicio completado con \xE9xito. Todos los balances est\xE1n en 0.");
-        
-        // Recargar el panel actual para reflejar los cambios
-        if (panelClientes && !panelClientes.hidden) loadClients();
-        if (panelTx && !panelTx.hidden) loadAllTransactions();
-        if (panelStats && !panelStats.hidden) loadAdminStats();
-        
-        // Cerrar el menú de perfil si está abierto
-        const menu = document.getElementById("profileMenu");
-        if (menu) {
-          menu.classList.remove("profileMenu--active");
-          menu.setAttribute("aria-hidden", "true");
-        }
-      } catch (err) {
-        alert("Error de red al intentar reiniciar transacciones.");
-      }
-    };
-
-    if (adminResetTxsBtn) {
-      adminResetTxsBtn.addEventListener("click", doResetTransactions);
-    }
-
-    const doManualCredit = async () => {
-      if (!selectedToken) {
-        alert("Por favor, selecciona un cliente primero buscando por nombre o c\xE9dula.");
-        return;
-      }
-
-      const pointsStr = window.prompt(`Ingresa la cantidad de puntos a ABONAR a ${clientNameEl ? clientNameEl.textContent : 'este cliente'}:`);
-      if (pointsStr === null) return;
-      const points = Number(pointsStr);
-      if (isNaN(points) || points <= 0) {
-        alert("Cantidad de puntos inv\xE1lida.");
-        return;
-      }
-
-      const password = window.prompt("Introduce tu CLAVE DE ADMINISTRADOR para confirmar el abono manual:");
-      if (password === null) return;
-      if (!password.trim()) {
-        alert("Se requiere la clave para continuar.");
-        return;
-      }
-
-      try {
-        const res = await fetch("/api/admin/manual-credit", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            token: selectedToken,
-            points: points,
-            password: password.trim()
-          }),
-          credentials: "include"
-        });
-        const data = await res.json().catch(() => null);
-
-        if (!res.ok || !(data == null ? void 0 : data.ok)) {
-          alert("Error: " + ((data == null ? void 0 : data.error) || "Desconocido"));
-          return;
-        }
-
-        alert(data.message || "Puntos acreditados correctamente.");
-        
-        // Recargar datos para ver el nuevo balance
-        loadClients();
-        if (selectedToken) loadCardTransactions(selectedToken);
-        loadAdminStats();
-      } catch (err) {
-        alert("Error de red al intentar acreditar puntos.");
-      }
-    };
-
     if (adminCreditPointsBtn) {
-      adminCreditPointsBtn.addEventListener("click", doManualCredit);
+      adminCreditPointsBtn.addEventListener("click", () => {
+        navigateToPanel("credit_points");
+      });
     }
+
+    // Dedicated Cargar Puntos panel logic
+    (() => {
+      const cSearch = document.getElementById("creditClientSearch");
+      const cDropdown = document.getElementById("creditSearchDropdown");
+      const cCard = document.getElementById("creditClientCard");
+      const cAvatar = document.getElementById("creditClientAvatar");
+      const cName = document.getElementById("creditClientName");
+      const cMeta = document.getElementById("creditClientMeta");
+      const cBalance = document.getElementById("creditClientBalance");
+      const cClear = document.getElementById("creditClientClear");
+      const cAmountBox = document.getElementById("creditAmountBox");
+      const cAmountInput = document.getElementById("creditPointsAmount");
+      const cSubmitBtn = document.getElementById("creditSubmitBtn");
+      const cResult = document.getElementById("creditResult");
+      const cPresets = document.getElementById("creditPresets");
+
+      let creditTarget = null;
+      let creditTimer = null;
+
+      const selectCreditClient = (client) => {
+        creditTarget = client;
+        if (cDropdown) cDropdown.hidden = true;
+        if (cSearch) cSearch.value = "";
+        if (cCard) cCard.hidden = false;
+        if (cAmountBox) cAmountBox.hidden = false;
+        if (cResult) cResult.textContent = "";
+
+        const initials = String(client.name || "CL")
+          .trim()
+          .split(/\s+/)
+          .slice(0, 2)
+          .map((w) => w[0]?.toUpperCase() || "")
+          .join("") || "CL";
+
+        if (cAvatar) cAvatar.textContent = initials;
+        if (cName) cName.textContent = client.name || "Sin nombre";
+        if (cMeta) {
+          const parts = [];
+          if (client.cedula) parts.push(`CI: ${client.cedula}`);
+          if (client.email) parts.push(client.email);
+          if (client.sedes) parts.push(client.sedes);
+          cMeta.textContent = parts.join(" · ") || client.token;
+        }
+        if (cBalance) cBalance.textContent = formatPts(client.balance || 0);
+        if (cAmountInput) {
+          cAmountInput.value = "";
+          setTimeout(() => cAmountInput.focus(), 50);
+        }
+      };
+
+      const renderCreditDropdown = (matches) => {
+        if (!cDropdown) return;
+        cDropdown.innerHTML = "";
+        if (!matches.length) {
+          cDropdown.innerHTML = `<div class="aDropdown__empty">No se encontraron clientes</div>`;
+          cDropdown.hidden = false;
+          return;
+        }
+        matches.slice(0, 10).forEach((c) => {
+          const item = document.createElement("button");
+          item.type = "button";
+          item.className = "aDropdown__item";
+          item.innerHTML = `
+            <div>
+              <div class="aDropdown__name">${escapeHtml(c.name || "Sin nombre")}</div>
+              <div class="aDropdown__cedula">${escapeHtml(c.cedula ? "CI: " + c.cedula : (c.email || c.token))}</div>
+            </div>
+            <div class="aDropdown__pts">${formatPts(c.balance || 0)} pts</div>
+          `;
+          item.addEventListener("click", () => selectCreditClient(c));
+          cDropdown.appendChild(item);
+        });
+        cDropdown.hidden = false;
+      };
+
+      const filterCreditClients = (q) => {
+        const term = String(q || "").trim().toLowerCase();
+        if (!term) {
+          if (cDropdown) cDropdown.hidden = true;
+          return;
+        }
+        const localMatches = (allCards || []).filter((c) =>
+          String(c.name || "").toLowerCase().includes(term) ||
+          String(c.cedula || "").toLowerCase().includes(term) ||
+          String(c.email || "").toLowerCase().includes(term) ||
+          String(c.token || "").toLowerCase().includes(term)
+        );
+        renderCreditDropdown(localMatches);
+      };
+
+      if (cSearch) {
+        cSearch.addEventListener("input", () => {
+          const val = cSearch.value;
+          filterCreditClients(val);
+          if (creditTimer) clearTimeout(creditTimer);
+          if (val.trim().length >= 2) {
+            creditTimer = setTimeout(async () => {
+              try {
+                const data = await apiGet(`/api/admin/cards?q=${encodeURIComponent(val.trim())}`);
+                const remote = Array.isArray(data?.cards) ? data.cards : [];
+                if (remote.length && cSearch.value.trim() === val.trim()) {
+                  renderCreditDropdown(remote);
+                }
+              } catch {
+                // Keep local matches
+              }
+            }, 350);
+          }
+        });
+        cSearch.addEventListener("focus", () => {
+          if (cSearch.value.trim()) filterCreditClients(cSearch.value);
+        });
+        document.addEventListener("click", (e) => {
+          if (!cSearch.contains(e.target) && !(cDropdown && cDropdown.contains(e.target))) {
+            if (cDropdown) cDropdown.hidden = true;
+          }
+        });
+      }
+
+      if (cClear) {
+        cClear.addEventListener("click", () => {
+          creditTarget = null;
+          if (cCard) cCard.hidden = true;
+          if (cAmountBox) cAmountBox.hidden = true;
+          if (cResult) cResult.textContent = "";
+          if (cSearch) cSearch.focus();
+        });
+      }
+
+      if (cPresets) {
+        cPresets.addEventListener("click", (e) => {
+          const btn = e.target.closest(".aPresetBtn[data-pts]");
+          if (!btn || !cAmountInput) return;
+          cAmountInput.value = btn.getAttribute("data-pts") || "";
+          cAmountInput.focus();
+        });
+      }
+
+      if (cSubmitBtn) {
+        cSubmitBtn.addEventListener("click", async () => {
+          if (!creditTarget) {
+            setResult(cResult, "err", "Selecciona un cliente primero.");
+            return;
+          }
+          const pts = Number(cAmountInput?.value || 0);
+          if (!Number.isFinite(pts) || pts <= 0) {
+            setResult(cResult, "err", "Ingresa una cantidad válida de puntos mayor a 0.");
+            return;
+          }
+
+          cSubmitBtn.disabled = true;
+          setResult(cResult, "info", "Acreditando puntos...");
+          try {
+            const res = await fetch("/api/admin/manual-credit", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                token: creditTarget.token,
+                points: pts
+              }),
+              credentials: "include"
+            });
+            const data = await res.json().catch(() => null);
+            if (!res.ok || !data?.ok) {
+              throw new Error(data?.error || "No se pudo acreditar los puntos.");
+            }
+
+            const newBal = Number.isFinite(Number(data.newBalance))
+              ? Number(data.newBalance)
+              : (Number(creditTarget.balance || 0) + pts);
+            creditTarget.balance = newBal;
+            if (cBalance) cBalance.textContent = formatPts(newBal);
+            if (cAmountInput) cAmountInput.value = "";
+            setResult(cResult, "ok", data.message || `¡+${formatPts(pts)} puntos acreditados!`);
+            loadClients();
+            loadAdminStats();
+          } catch (err) {
+            setResult(cResult, "err", err?.message || "Error al acreditar puntos.");
+          } finally {
+            cSubmitBtn.disabled = false;
+          }
+        });
+      }
+    })();
 
     const doCreateCashier = async () => {
       const username = String(window.prompt("Nombre de usuario del cajero:") ?? "").trim().toLowerCase();
@@ -1564,100 +2070,55 @@ Esto eliminará también sus transacciones.`
       }
 
       const wrap = document.createElement("div");
-      wrap.className = "aTxTable";
-
-      const head = document.createElement("div");
-      head.className = "aTxRow aTxRow--topClients aTxRow--head";
-      ["#", "Cliente", "Cédula", "Sede", "Puntos", "Acción"].forEach(lbl => {
-        const c = document.createElement("div");
-        c.className = "aTxCell" + (lbl === "Acción" ? " aTxCell--actions" : "") + (lbl === "Puntos" ? " aTxCell--ptsHead" : "");
-        c.textContent = lbl;
-        head.appendChild(c);
-      });
-      wrap.appendChild(head);
+      wrap.className = "aTopClientsList";
 
       list.forEach((c, index) => {
         const rank = index + 1;
-        const row = document.createElement("div");
-        row.className = "aTxRow aTxRow--topClients";
-        row.style.cursor = "pointer";
+        const card = document.createElement("div");
+        card.className = "aTopClientCard";
 
-        // Rank cell
-        const rankCell = document.createElement("div");
-        rankCell.className = "aTxCell";
-        rankCell.setAttribute("data-label", "Puesto");
-        let badgeStyle = "display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; font-size: 11px; font-weight: 700;";
-        if (rank === 1) {
-          badgeStyle += " background: linear-gradient(135deg, #fbbf24, #d97706); color: #000; box-shadow: 0 0 10px rgba(251, 191, 36, 0.4);";
-        } else if (rank === 2) {
-          badgeStyle += " background: linear-gradient(135deg, #e2e8f0, #94a3b8); color: #000;";
-        } else if (rank === 3) {
-          badgeStyle += " background: linear-gradient(135deg, #f97316, #b45309); color: #fff;";
-        } else {
-          badgeStyle += " background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.7);";
-        }
-        rankCell.innerHTML = `<span style="${badgeStyle}">${rank}</span>`;
-        row.appendChild(rankCell);
-
-        // Cliente cell
-        const nameCell = document.createElement("div");
-        nameCell.className = "aTxCell aTxCell--strong";
-        nameCell.setAttribute("data-label", "Cliente");
-        nameCell.innerHTML = `
-          <div style="font-weight: 600; color: #fff;">${c.name || "Sin nombre"}</div>
-          ${c.email ? `<div style="font-size: 11px; color: rgba(255, 255, 255, 0.4); margin-top: 1px;">${c.email}</div>` : ""}
-        `;
-        row.appendChild(nameCell);
-
-        // Cédula cell
-        const ciCell = document.createElement("div");
-        ciCell.className = "aTxCell";
-        ciCell.setAttribute("data-label", "Cédula");
-        ciCell.textContent = c.cedula || "—";
-        row.appendChild(ciCell);
-
-        // Sede cell
-        const sedeCell = document.createElement("div");
-        sedeCell.className = "aTxCell";
-        sedeCell.setAttribute("data-label", "Sede");
-        sedeCell.textContent = c.sedes || "Sin sede";
-        row.appendChild(sedeCell);
-
-        // Puntos cell
-        const ptsCell = document.createElement("div");
-        ptsCell.className = "aTxCell aTxCell--pts";
-        ptsCell.setAttribute("data-label", "Puntos");
+        const rankCls = rank === 1 ? "aRank--1" : rank === 2 ? "aRank--2" : rank === 3 ? "aRank--3" : "aRank--n";
         const approxCash = (Number(c.balance || 0) / 100).toFixed(2);
-        ptsCell.innerHTML = `
-          <div style="font-weight: 700; color: #a5b4fc;">${formatPts(c.balance)} pts</div>
-          <div style="font-size: 10px; font-weight: normal; color: rgba(165, 180, 252, 0.7); margin-top: 1px;">≈ ${approxCash} $</div>
+        const initials = String(c.name || "CL")
+          .trim()
+          .split(/\s+/)
+          .slice(0, 2)
+          .map((w) => w[0]?.toUpperCase() || "")
+          .join("") || "CL";
+
+        card.innerHTML = `
+          <div class="aTopClientCard__left">
+            <span class="aRank ${rankCls}">${rank}</span>
+            <div class="aEntityAvatar">${escapeHtml(initials)}</div>
+            <div class="aTopClientCard__info">
+              <div class="aTopClientCard__name">${escapeHtml(c.name || "Sin nombre")}</div>
+              <div class="aTopClientCard__meta">
+                ${c.cedula ? `<span>CI: ${escapeHtml(c.cedula)}</span>` : ""}
+                ${c.sedes ? `<span class="aBadge aBadge--indigo">${escapeHtml(c.sedes)}</span>` : ""}
+                ${c.email ? `<span class="aTopClientCard__email">${escapeHtml(c.email)}</span>` : ""}
+              </div>
+            </div>
+          </div>
+          <div class="aTopClientCard__right">
+            <div class="aTopClientCard__pts">
+              <strong>${formatPts(c.balance)} pts</strong>
+              <span>≈ \$${approxCash}</span>
+            </div>
+            <button type="button" class="aBtn aBtn--ghost aTopClientCard__btn">Ver detalle</button>
+          </div>
         `;
-        row.appendChild(ptsCell);
 
-        // Acciones cell
-        const actionCell = document.createElement("div");
-        actionCell.className = "aTxCell aTxCell--actions";
-        const viewBtn = document.createElement("button");
-        viewBtn.type = "button";
-        viewBtn.className = "aBtn aBtn--ghost";
-        viewBtn.style.padding = "5px 10px";
-        viewBtn.style.fontSize = "11px";
-        viewBtn.style.height = "auto";
-        viewBtn.textContent = "Ver detalle";
-        viewBtn.addEventListener("click", (e) => {
+        const openDetail = () => {
+          selectClient(c);
+          if (clientCard) clientCard.scrollIntoView({ behavior: "smooth", block: "start" });
+        };
+        card.addEventListener("click", openDetail);
+        card.querySelector(".aTopClientCard__btn").addEventListener("click", (e) => {
           e.stopPropagation();
-          selectClient(c);
-          if (clientCard) clientCard.scrollIntoView({ behavior: "smooth", block: "start" });
-        });
-        actionCell.appendChild(viewBtn);
-        row.appendChild(actionCell);
-
-        row.addEventListener("click", () => {
-          selectClient(c);
-          if (clientCard) clientCard.scrollIntoView({ behavior: "smooth", block: "start" });
+          openDetail();
         });
 
-        wrap.appendChild(row);
+        wrap.appendChild(card);
       });
 
       container.appendChild(wrap);
@@ -2145,12 +2606,11 @@ Esto eliminará también sus transacciones.`
     const renderSedesTable = (container, data) => {
       if (!container) return;
       container.innerHTML = "";
-      
+
       const earned = data.earnedByBranch || {};
       const redeemed = data.redeemedByBranch || {};
       const clients = data.clientsByBranch || {};
-      
-      // Get unique list of all branches mentioned
+
       const branches = [...new Set([
         ...Object.keys(earned),
         ...Object.keys(redeemed),
@@ -2165,53 +2625,55 @@ Esto eliminará también sus transacciones.`
         return;
       }
 
-      const wrap = document.createElement("div");
-      wrap.className = "aTxTable";
-      
-      const head = document.createElement("div");
-      head.className = "aTxRow aTxRow--sedes aTxRow--head";
-      ["Sede", "Clientes", "Acreditados", "Canjeados", "Balance"].forEach(lbl => {
-        const c = document.createElement("div");
-        c.className = "aTxCell";
-        c.textContent = lbl;
-        head.appendChild(c);
-      });
-      wrap.appendChild(head);
+      const grid = document.createElement("div");
+      grid.className = "aSedesGrid";
 
       for (const b of branches) {
-        const row = document.createElement("div");
-        row.className = "aTxRow aTxRow--sedes";
-        
         const bEarned = earned[b] || 0;
         const bRedeemed = redeemed[b] || 0;
         const bClients = clients[b] || 0;
         const bBalance = bEarned - bRedeemed;
+        const totalVol = bEarned + bRedeemed;
+        const earnedPct = totalVol > 0 ? Math.round((bEarned / totalVol) * 100) : 50;
 
-        const addCell = (label, text, cls) => {
-          const div = document.createElement("div");
-          div.className = "aTxCell" + (cls ? ` ${cls}` : "");
-          div.setAttribute("data-label", label);
-          div.textContent = text;
-          row.appendChild(div);
-        };
+        const card = document.createElement("div");
+        card.className = "aSedeCard";
+        card.innerHTML = `
+          <div class="aSedeCard__head">
+            <div>
+              <div class="aSedeCard__name">${escapeHtml(b)}</div>
+              <div class="aSedeCard__sub">${bClients} ${bClients === 1 ? "cliente" : "clientes"}</div>
+            </div>
+            <span class="aBadge ${bBalance >= 0 ? "aBadge--ok" : "aBadge--danger"}">
+              ${bBalance >= 0 ? "+" : ""}${formatPts(bBalance)} pts
+            </span>
+          </div>
+          <div class="aSedeCard__metrics">
+            <div class="aSedeCard__metric">
+              <span>Acreditados</span>
+              <strong style="color:#34d399;">+${formatPts(bEarned)}</strong>
+            </div>
+            <div class="aSedeCard__metric">
+              <span>Canjeados</span>
+              <strong style="color:#f87171;">-${formatPts(bRedeemed)}</strong>
+            </div>
+          </div>
+          <div class="aSedeCard__bar">
+            <div class="aSedeCard__barFill" style="width:${earnedPct}%"></div>
+          </div>
+          <div class="aSedeCard__foot">Toca para ver transacciones →</div>
+        `;
 
-        addCell("Sede", b, "aTxCell--strong");
-        addCell("Clientes", String(bClients));
-        addCell("Acreditados", formatPts(bEarned));
-        addCell("Canjeados", formatPts(bRedeemed));
-        addCell("Balance", formatPts(bBalance), bBalance >= 0 ? "aTxCell--pts" : "aTxCell--danger");
-        
-        row.style.cursor = "pointer";
-        row.addEventListener("click", () => {
+        card.addEventListener("click", () => {
           currentTxLimit = 10;
           selectedBranch = b;
           switchPanel("transacciones");
           loadAllTransactions(b);
         });
 
-        wrap.appendChild(row);
+        grid.appendChild(card);
       }
-      container.appendChild(wrap);
+      container.appendChild(grid);
     };
 
     if (sedesRefresh) sedesRefresh.addEventListener("click", loadSedesStats);
@@ -2656,56 +3118,50 @@ Esto eliminará también sus transacciones.`
         container.appendChild(empty);
         return;
       }
-      const wrap = document.createElement("div");
-      wrap.className = "aTxTable";
-      const head = document.createElement("div");
-      head.className = "aTxRow aTxRow--cajeros aTxRow--head";
-      ["Nombre", "Usuario", "Creado", "Último Acceso", "Acción"].forEach(lbl => {
-        const c = document.createElement("div");
-        c.className = "aTxCell" + (lbl === "Acción" ? " aTxCell--actions" : "");
-        c.textContent = lbl;
-        head.appendChild(c);
-      });
-      wrap.appendChild(head);
+
+      const grid = document.createElement("div");
+      grid.className = "aEntityGrid";
+
       for (const c of list) {
-        const row = document.createElement("div");
-        row.className = "aTxRow aTxRow--cajeros";
-        const addCell = (label, text, cls) => {
-          const div = document.createElement("div");
-          div.className = "aTxCell" + (cls ? ` ${cls}` : "");
-          div.setAttribute("data-label", label);
-          div.textContent = text || "—";
-          row.appendChild(div);
-        };
-        addCell("Nombre", c.name, "aTxCell--strong");
-        addCell("Usuario", c.username);
-        addCell("Creado", c.createdAt ? new Date(c.createdAt).toLocaleDateString("es-VE") : "—");
-        addCell("Último Acceso", c.lastLogin ? new Date(c.lastLogin).toLocaleString("es-VE", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" }) : "Nunca");
-        
-        const actionsCell = document.createElement("div");
-        actionsCell.className = "aTxCell aTxCell--actions";
-        actionsCell.style.gap = "6px";
-        
-        const editBtn = document.createElement("button");
-        editBtn.className = "aTxDelBtn";
-        editBtn.style.background = "rgba(96, 165, 250, 0.1)";
-        editBtn.style.color = "#60a5fa";
-        editBtn.style.borderColor = "rgba(96, 165, 250, 0.2)";
-        editBtn.textContent = "Editar";
-        editBtn.onclick = () => doEditCashier(c.id, c.username, c.name);
+        const card = document.createElement("div");
+        card.className = "aEntityCard";
+        const initials = String(c.name || c.username || "CJ")
+          .trim()
+          .split(/\s+/)
+          .slice(0, 2)
+          .map((w) => w[0]?.toUpperCase() || "")
+          .join("") || "CJ";
+        const createdStr = c.createdAt ? new Date(c.createdAt).toLocaleDateString("es-VE") : "—";
+        const lastStr = c.lastLogin
+          ? new Date(c.lastLogin).toLocaleString("es-VE", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })
+          : "Nunca";
 
-        const delBtn = document.createElement("button");
-        delBtn.className = "aTxDelBtn";
-        delBtn.textContent = "Eliminar";
-        delBtn.onclick = () => doDeleteCashier(c.id, c.username);
+        card.innerHTML = `
+          <div class="aEntityCard__top">
+            <div class="aEntityAvatar">${escapeHtml(initials)}</div>
+            <div class="aEntityCard__meta">
+              <div class="aEntityCard__name">${escapeHtml(c.name || "Sin nombre")}</div>
+              <div class="aEntityCard__handle">@${escapeHtml(c.username || "")}</div>
+            </div>
+            <span class="aBadge ${c.lastLogin ? "aBadge--ok" : "aBadge--muted"}">
+              ${c.lastLogin ? "Activo" : "Sin acceso"}
+            </span>
+          </div>
+          <div class="aEntityCard__stats">
+            <div><span>Creado</span><strong>${escapeHtml(createdStr)}</strong></div>
+            <div><span>Último acceso</span><strong>${escapeHtml(lastStr)}</strong></div>
+          </div>
+          <div class="aEntityCard__actions">
+            <button type="button" class="aBtn aBtn--ghost aMiniBtn" data-action="edit">Editar</button>
+            <button type="button" class="aBtn aBtn--danger aMiniBtn" data-action="delete">Eliminar</button>
+          </div>
+        `;
 
-        actionsCell.appendChild(editBtn);
-        actionsCell.appendChild(delBtn);
-        row.appendChild(actionsCell);
-
-        wrap.appendChild(row);
+        card.querySelector('[data-action="edit"]').onclick = () => doEditCashier(c.id, c.username, c.name);
+        card.querySelector('[data-action="delete"]').onclick = () => doDeleteCashier(c.id, c.username);
+        grid.appendChild(card);
       }
-      container.appendChild(wrap);
+      container.appendChild(grid);
     };
 
     if (cajerosRefresh) cajerosRefresh.addEventListener("click", loadCashiers);
@@ -2805,71 +3261,56 @@ Esto eliminará también sus transacciones.`
         return;
       }
 
-      const wrap = document.createElement("div");
-      wrap.className = "aTxTable";
-
-      const head = document.createElement("div");
-      head.className = "aTxRow aTxRow--comercios aTxRow--head";
-      ["Comercio", "Usuario", "Sede", "Creado", "Último Acceso", "Acción"].forEach((lbl) => {
-        const c = document.createElement("div");
-        c.className = "aTxCell" + (lbl === "Acción" ? " aTxCell--actions" : "");
-        c.textContent = lbl;
-        head.appendChild(c);
-      });
-      wrap.appendChild(head);
+      const grid = document.createElement("div");
+      grid.className = "aEntityGrid";
 
       for (const m of list) {
-        const row = document.createElement("div");
-        row.className = "aTxRow aTxRow--comercios";
-        row.style.cursor = "pointer";
+        const card = document.createElement("div");
+        card.className = "aEntityCard";
+        const initials = String(m.name || m.username || "CM")
+          .trim()
+          .split(/\s+/)
+          .slice(0, 2)
+          .map((w) => w[0]?.toUpperCase() || "")
+          .join("") || "CM";
+        const createdStr = m.createdAt ? new Date(m.createdAt).toLocaleDateString("es-VE") : "—";
+        const lastStr = m.lastLogin
+          ? new Date(m.lastLogin).toLocaleString("es-VE", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })
+          : "Nunca";
 
-        const addCell = (label, text, cls) => {
-          const div = document.createElement("div");
-          div.className = "aTxCell" + (cls ? ` ${cls}` : "");
-          div.setAttribute("data-label", label);
-          div.textContent = text || "—";
-          row.appendChild(div);
-        };
+        card.innerHTML = `
+          <div class="aEntityCard__top">
+            <div class="aEntityAvatar aEntityAvatar--store">${escapeHtml(initials)}</div>
+            <div class="aEntityCard__meta">
+              <div class="aEntityCard__name">${escapeHtml(m.name || "Sin nombre")}</div>
+              <div class="aEntityCard__handle">@${escapeHtml(m.username || "")}</div>
+            </div>
+            ${m.branchName ? `<span class="aBadge aBadge--indigo">${escapeHtml(m.branchName)}</span>` : ""}
+          </div>
+          <div class="aEntityCard__stats">
+            <div><span>Creado</span><strong>${escapeHtml(createdStr)}</strong></div>
+            <div><span>Último acceso</span><strong>${escapeHtml(lastStr)}</strong></div>
+          </div>
+          <div class="aEntityCard__actions">
+            <button type="button" class="aBtn aBtn--ghost aMiniBtn" data-action="tx">Ver Tx</button>
+            <button type="button" class="aBtn aBtn--ghost aMiniBtn" data-action="edit">Editar</button>
+            <button type="button" class="aBtn aBtn--danger aMiniBtn" data-action="delete">Eliminar</button>
+          </div>
+        `;
 
-        addCell("Comercio", m.name, "aTxCell--strong");
-        addCell("Usuario", m.username);
-        addCell("Sede", m.branchName);
-        addCell("Creado", m.createdAt ? new Date(m.createdAt).toLocaleDateString("es-VE") : "—");
-        addCell(
-          "Último Acceso",
-          m.lastLogin ? new Date(m.lastLogin).toLocaleString("es-VE", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" }) : "Nunca"
-        );
-
-        const actionsCell = document.createElement("div");
-        actionsCell.className = "aTxCell aTxCell--actions";
-        actionsCell.style.gap = "6px";
-
-        const editBtn = document.createElement("button");
-        editBtn.className = "aTxDelBtn aTxDelBtn--secondary";
-        editBtn.textContent = "Editar";
-        editBtn.onclick = () => doEditMerchant(m.id, m.username, m.name, m.branchName, m.settings);
-
-        const delBtn = document.createElement("button");
-        delBtn.className = "aTxDelBtn";
-        delBtn.textContent = "Eliminar";
-        delBtn.onclick = () => doDeleteMerchant(m.id, m.username);
-
-        actionsCell.appendChild(editBtn);
-        actionsCell.appendChild(delBtn);
-        row.appendChild(actionsCell);
-
-        row.addEventListener("click", (e) => {
-          if (e.target.closest("button")) return;
+        card.querySelector('[data-action="tx"]').onclick = () => {
           currentTxLimit = 10;
           selectedBranch = m.branchName;
           switchPanel("transacciones");
           loadAllTransactions(m.branchName);
-        });
+        };
+        card.querySelector('[data-action="edit"]').onclick = () => doEditMerchant(m.id, m.username, m.name, m.branchName, m.settings);
+        card.querySelector('[data-action="delete"]').onclick = () => doDeleteMerchant(m.id, m.username);
 
-        wrap.appendChild(row);
+        grid.appendChild(card);
       }
 
-      container.appendChild(wrap);
+      container.appendChild(grid);
     };
 
     if (merchantsRefresh) merchantsRefresh.addEventListener("click", loadMerchants);
@@ -3263,13 +3704,30 @@ Esto eliminará también sus transacciones.`
 
     // Expose loadAdminPopupConfig globally so it can be called from the sidebar
     window.loadAdminPopupConfig = loadAdminPopupConfig;
-    const initAuthed = (role) => {
+    const initAuthed = (meData) => {
       showDash();
-      
-      switchPanel("clientes");
-      loadClients();
-      if (adminResetTxsBtn) adminResetTxsBtn.hidden = false;
-      
+      applyAdminPermissions(meData);
+
+      const panelOrder = [
+        "clientes",
+        "transacciones",
+        "metricas",
+        "pendientes",
+        "credit_points",
+        "cajeros",
+        "comercios",
+        "sedes",
+        "reportes",
+        "referidos",
+        "marketing",
+        "startup",
+        ...(meData?.isSuperAdmin ? ["admins", "auditoria"] : [])
+      ];
+      const firstAllowed = panelOrder.find((p) => p === "admins" || p === "auditoria" || hasPerm(p));
+      if (firstAllowed) {
+        navigateToPanel(firstAllowed);
+      }
+
       // Ocultar botón de perfil en admin mode si así se requiere
       if (profileButton) profileButton.hidden = true;
     };
@@ -3291,7 +3749,7 @@ Esto eliminará también sus transacciones.`
             window.location.replace("/admin/promotions");
             return;
           }
-          initAuthed(role);
+          initAuthed(data);
         } else {
           // No session → redirect to shared login page
           window.location.replace("/login");
