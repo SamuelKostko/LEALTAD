@@ -2,7 +2,7 @@ import { FieldValue } from 'firebase-admin/firestore';
 import { getFirestoreDb } from '../_lib/firestore.js';
 import { readJsonBody, sendJson } from '../_lib/http.js';
 import { requireAdmin, verifySession } from '../_lib/adminAuth.js';
-import { logAuditEvent } from '../_lib/audit.js';
+import { formatClientAuditTarget, logAuditEvent } from '../_lib/audit.js';
 
 function parseCookies(header) {
   const raw = String(header ?? '');
@@ -86,6 +86,7 @@ export default async function handler(req, res) {
       const token = String(data.token ?? '').trim();
       const points = Number(data.points || 0);
       const merchantId = String(data.merchantId ?? '').trim();
+      let clientData = null;
 
       // Only completed/successful transactions affect the balance
       if (status === 'completed' || status === 'success') {
@@ -95,6 +96,7 @@ export default async function handler(req, res) {
           if (!clientSnap.empty) {
             const clientDoc = clientSnap.docs[0];
             const clientRef = clientDoc.ref;
+            clientData = clientDoc.data() || null;
             
             // Determine adjustment
             let adjustment = 0;
@@ -124,14 +126,27 @@ export default async function handler(req, res) {
       }
 
       t.delete(txRef);
-      return { ok: true };
+      return { ok: true, token, points, type, clientData };
     });
+
+    let auditTarget = formatClientAuditTarget(result.clientData, '');
+    if (!auditTarget && result.token) {
+      let cDoc = await firestore.collection('clientes').doc(result.token).get();
+      if (!cDoc.exists) {
+        const cSnap = await firestore.collection('clientes').where('token', '==', result.token).limit(1).get();
+        if (!cSnap.empty) cDoc = cSnap.docs[0];
+      }
+      if (cDoc.exists) {
+        auditTarget = formatClientAuditTarget(cDoc.data(), '');
+      }
+    }
 
     await logAuditEvent({
       req,
       action: 'Eliminó transacción',
       category: 'transacciones',
-      target: transactionId
+      target: auditTarget || transactionId,
+      details: result.points ? `${result.type || 'transacción'}: ${result.points} puntos` : ''
     });
     sendJson(res, 200, { ok: true, deleted: true, transactionId });
   } catch (err) {

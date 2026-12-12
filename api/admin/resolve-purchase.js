@@ -3,7 +3,7 @@ import { getFirestoreDb } from '../_lib/firestore.js';
 import { hasAdminPermission, verifySession } from '../_lib/adminAuth.js';
 import { readJsonBody, sendJson } from '../_lib/http.js';
 import { sendEmail } from '../_lib/mailer.js';
-import { logAuditEvent } from '../_lib/audit.js';
+import { formatClientAuditTarget, logAuditEvent } from '../_lib/audit.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -161,7 +161,7 @@ export default async function handler(req, res) {
       auth,
       action: 'Aprobó compra de puntos',
       category: 'pendientes',
-      target: `${clientData.clientName || purchaseId}`,
+      target: formatClientAuditTarget(clientData, token || purchaseId),
       details: `${points} puntos programados`
     });
     sendJson(res, 200, { ok: true, message: `Se han programado ${points} puntos exitosamente (disponibles en 10 días).` });

@@ -2,7 +2,7 @@ import { FieldValue } from 'firebase-admin/firestore';
 import { getFirestoreDb } from '../_lib/firestore.js';
 import { readJsonBody, sendJson } from '../_lib/http.js';
 import { hasAdminPermission, verifySession } from '../_lib/adminAuth.js';
-import { logAuditEvent } from '../_lib/audit.js';
+import { formatClientAuditTarget, logAuditEvent } from '../_lib/audit.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -149,7 +149,7 @@ export default async function handler(req, res) {
         auth,
         action: 'Cargó puntos manualmente',
         category: 'puntos',
-        target: `${data?.name || token}`,
+        target: formatClientAuditTarget(data, token),
         details: `+${points} puntos (${description})`
       });
     }

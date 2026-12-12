@@ -16,6 +16,15 @@ function getSessionCookie(req) {
   return '';
 }
 
+export function formatClientAuditTarget(data, fallback = '') {
+  const name = String(data?.nombre || data?.clientName || data?.name || '').trim();
+  const cedula = String(data?.idNumber || data?.cedula || '').trim();
+  if (name && cedula) return `${name} (C.I. ${cedula})`;
+  if (name) return name;
+  if (cedula) return `C.I. ${cedula}`;
+  return String(fallback || '').trim();
+}
+
 export async function logAuditEvent({
   req = null,
   auth = null,

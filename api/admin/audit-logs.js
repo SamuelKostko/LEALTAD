@@ -1,6 +1,7 @@
 import { getFirestoreDb } from '../_lib/firestore.js';
 import { requireSuperAdmin } from '../_lib/adminAuth.js';
 import { sendJson } from '../_lib/http.js';
+import { formatClientAuditTarget } from '../_lib/audit.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -32,7 +33,7 @@ export default async function handler(req, res) {
       .limit(limitParam)
       .get();
 
-    const logs = snap.docs.map((doc) => {
+    const rawLogs = snap.docs.map((doc) => {
       const d = doc.data() || {};
       const ts = Number(d.timestampMs || 0) || (d.createdAt?.toMillis?.() ?? 0);
       return {
@@ -47,6 +48,39 @@ export default async function handler(req, res) {
         timestampMs: ts
       };
     });
+
+    const tokenPattern = /^[a-f0-9]{16,}$/i;
+    const tokensToResolve = new Set();
+    for (const log of rawLogs) {
+      if ((log.category === 'puntos' || log.category === 'pendientes') && tokenPattern.test(log.target)) {
+        tokensToResolve.add(log.target);
+      }
+    }
+
+    const tokenLabels = new Map();
+    if (tokensToResolve.size > 0) {
+      await Promise.all(Array.from(tokensToResolve).map(async (tok) => {
+        try {
+          let cDoc = await db.collection('clientes').doc(tok).get();
+          if (!cDoc.exists) {
+            const cSnap = await db.collection('clientes').where('token', '==', tok).limit(1).get();
+            if (!cSnap.empty) cDoc = cSnap.docs[0];
+          }
+          if (cDoc.exists) {
+            const label = formatClientAuditTarget(cDoc.data(), '');
+            if (label) tokenLabels.set(tok, label);
+          }
+        } catch (err) {
+          console.error('Error resolving audit target client:', tok, err);
+        }
+      }));
+    }
+
+    const logs = rawLogs.map((log) => (
+      tokenLabels.has(log.target)
+        ? { ...log, target: tokenLabels.get(log.target) }
+        : log
+    ));
 
     sendJson(res, 200, { ok: true, logs });
   } catch (err) {
