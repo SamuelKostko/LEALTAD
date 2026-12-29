@@ -17,14 +17,20 @@ export default async function handler(req, res) {
     const limitParam = Math.min(Math.max(Number(url.searchParams.get('limit') || 200), 10), 500);
     const fromParam = String(url.searchParams.get('from') || '').trim();
     const toParam = String(url.searchParams.get('to') || '').trim();
+    const fromMsParam = Number(url.searchParams.get('fromMs') || '');
+    const toMsParam = Number(url.searchParams.get('toMs') || '');
 
     let query = db.collection('audit_logs');
-    if (fromParam && /^\d{4}-\d{2}-\d{2}$/.test(fromParam)) {
-      const fromMs = new Date(`${fromParam}T00:00:00`).getTime();
+    if (Number.isFinite(fromMsParam) && fromMsParam > 0) {
+      query = query.where('timestampMs', '>=', fromMsParam);
+    } else if (fromParam && /^\d{4}-\d{2}-\d{2}$/.test(fromParam)) {
+      const fromMs = new Date(`${fromParam}T00:00:00-04:00`).getTime();
       if (Number.isFinite(fromMs)) query = query.where('timestampMs', '>=', fromMs);
     }
-    if (toParam && /^\d{4}-\d{2}-\d{2}$/.test(toParam)) {
-      const toMs = new Date(`${toParam}T23:59:59.999`).getTime();
+    if (Number.isFinite(toMsParam) && toMsParam > 0) {
+      query = query.where('timestampMs', '<=', toMsParam);
+    } else if (toParam && /^\d{4}-\d{2}-\d{2}$/.test(toParam)) {
+      const toMs = new Date(`${toParam}T23:59:59.999-04:00`).getTime();
       if (Number.isFinite(toMs)) query = query.where('timestampMs', '<=', toMs);
     }
 

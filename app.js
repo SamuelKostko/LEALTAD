@@ -1280,8 +1280,16 @@ if (qrButton) {
         const fromVal = String(fromEl?.value || "").trim();
         const toVal = String(toEl?.value || "").trim();
         const params = new URLSearchParams({ limit: "200" });
-        if (fromVal) params.set("from", fromVal);
-        if (toVal) params.set("to", toVal);
+        if (fromVal) {
+          params.set("from", fromVal);
+          const fromMs = new Date(`${fromVal}T00:00:00`).getTime();
+          if (Number.isFinite(fromMs)) params.set("fromMs", String(fromMs));
+        }
+        if (toVal) {
+          params.set("to", toVal);
+          const toMs = new Date(`${toVal}T23:59:59.999`).getTime();
+          if (Number.isFinite(toMs)) params.set("toMs", String(toMs));
+        }
         const data = await apiGet(`/api/admin/audit-logs?${params.toString()}`);
         cachedAuditLogs = Array.isArray(data?.logs) ? data.logs : [];
         if (resEl) resEl.textContent = "";
